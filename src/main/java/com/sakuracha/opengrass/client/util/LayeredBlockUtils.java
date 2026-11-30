@@ -183,12 +183,9 @@ public final class LayeredBlockUtils {
                 if (up.is(Blocks.SNOW)) {
                     return true;
                 } else if (adjacent.getBlock() instanceof SnowyDirtBlock) {
-                    // Faithful to the original implementation: the state identifier is built with the states path
-                    // prefix, which never matches a loaded state as those are indexed by block identifier only.
+                    // The states are indexed by block identifier, so the layer block's identifier is used directly.
                     var blockId = BuiltInRegistries.BLOCK.getKey(up.getBlock());
-                    var stateId = ResourceLocation.fromNamespaceAndPath(blockId.getNamespace(),
-                            com.sakuracha.opengrass.client.metadata.LBGState.PATH_PREFIX + "/" + blockId.getPath());
-                    return shouldGrassBeSnowy(level, adjacentPos, stateId, up, true);
+                    return shouldGrassBeSnowy(level, adjacentPos, blockId, up, true);
                 }
             }
         }

@@ -1,5 +1,13 @@
 # Open Grass Changelog
 
+## 1.5.2.4
+
+- Fixed snowy grass never connecting to blocks covered by a faux snow layer
+  (a snow-covered fence, for example). The connection code looked the layer
+  block up with a `bettergrass/states/` prefixed identifier, while states
+  are indexed by block identifier only, so the branch could never match and
+  the connected side texture was never used.
+
 ## 1.5.2.3
 
 - Added the `glow_lichen` layer type: glow lichen (the `down=true` state) is
