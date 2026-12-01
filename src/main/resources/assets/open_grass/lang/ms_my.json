@@ -1,0 +1,17 @@
+{
+  "open_grass.menu.info.1": "Mod ini menggunakan fail pek sumber untuk menentukan blok mana yang terjejas.",
+  "open_grass.menu.info.2": "Ini bermaksud untuk menghidupkan atau mematikan ciri Rumput/Salji Lebih Baik pada blok,",
+  "open_grass.menu.info.3": "ia perlu diubah suai dengan pek sumber.",
+  "open_grass.menu.info.read_more": "Baca lagi di: %s",
+  "open_grass.menu.title": "Konfigurasi Open Grass",
+  "open_grass.menu.title.info": "Bagaimana mod ini berfungsi?",
+  "open_grass.mode.fancy": "Cantik",
+  "open_grass.mode.fast": "Cepat",
+  "open_grass.mode.fastest": "Paling cepat",
+  "open_grass.mode.off": "Mati",
+  "open_grass.option.better_snow": "Salji Lebih Baik",
+  "open_grass.option.mode": "Rumput Lebih Baik",
+  "open_grass.sodium.page": "Tetapan",
+  "open_grass.tooltip.better_snow": "Menghidupkan ciri salji lebih baik.\nJika dihidupkan, sesetengah blok mungkin menggunakan variasi bersalji dan/atau lapisan salji ditambah apabila ada salji berdekatan.\nNota: ini juga berfungsi untuk blok seperti salji lain yang mempunyai lapisan jika fail yang betul tersedia.",
+  "open_grass.tooltip.mode": "Menghidupkan ciri rumput lebih baik.\n - %s mematikan ciri rumput lebih baik sepenuhnya.\n - %s menyalin tekstur atas pada setiap sisi blok rumput. Serupa dengan pilihan Cepat OptiFine.\n - %s menyambungkan tekstur blok rumput seperti pilihan Cantik OptiFine.\n - %s menyambungkan tekstur blok rumput dan melicinkan tekstur sisi blok rumput berdekatan."
+}

@@ -55,7 +55,6 @@ com.sakuracha.opengrass
   页面列表里加一个「Open Grass → Settings」外部页，点击后打开同一个 `SettingsScreen`，父界面是 Sodium 的
   视频设置界面，按 Esc / Done 原路返回。入口通过 `neoforge.mods.toml` 的 `sodium:config_api_user` 属性声明，
   Sodium 不在时不会加载，也不产生硬依赖。
-- **`layer_types/ash.json`** 指向 `cinderscapes:ash`，未安装时自动跳过（日志里只加载 4 个 layer type）。
 - **1.21.1 改名**：`states/grass.json`、`data/grass.json` 已按 `short_grass` 处理；
   上游 `resourcepacks/default` 里的 `materialmaps` 是 Canvas 渲染器的材质映射（不是 OptiFine），已移除；
   该内置包的内容已并入模组 assets（见下面的「关于「资源包」」）。
@@ -71,7 +70,6 @@ com.sakuracha.opengrass
 | `block` | 必填，该层对应的方块；也用于读取默认渲染层 |
 | `display` | 实际渲染的方块状态，如 `minecraft:sculk_vein[down=true]`；缺省为 `block` 的默认状态 |
 | `match` | 哪些方块算作这一层，可写方块 id、`#tag` 或带属性的选择器（如 `minecraft:glow_lichen[down=true]`），也可写成数组；缺省只匹配 `block` 本身 |
-| `model` | 旧格式：改用自定义模型渲染（1.5.2 的写法，保留以兼容旧资源包） |
 | `render_layer` | 改写**宿主方块**的渲染层：宿主当前的渲染层既不是 `default` 也不在 `accepted` 里时，把它的模型改成用 `default` 渲染（`solid` 会把透明像素画成黑色，因此需要 cutout） |
 
 本移植的四个层都用 `display`：
@@ -146,7 +144,6 @@ export JAVA_HOME=/path/to/jdk21
 - 装了 Sodium 时，原版视频设置界面不会出现，入口只存在于 Sodium 的界面里；没有 Sodium 时入口按钮照旧。
 - 上游 `resourcepacks/32x` 只有 `pack.mcmeta` + `pack.png`（512×512 图标）三个条目，是空壳占位包，本移植未复刻，因此资源包界面里看不到它。
 - 不支持 Canvas 渲染器的 `materialmaps`；上游那三份（`bamboo`、`bamboo_sapling`、`grass`）已删除，NeoForge 上没有对应机制。
-- 上游主 jar 还内置了 26 个 `assets/cinderscapes/bettergrass/states` + 26 个 `data` 兼容数据，本移植未搬运（只保留了 `layer_types/ash.json`）；未安装 Cinderscapes 时无影响。
-- `layer_types/ash.json` 依赖 `cinderscapes`，未安装时该 layer 不生效；它仍是 1.5.2 的自定义模型写法，
-  用来验证 `model` 这条兼容路径。
+- 上游主 jar 还内置了 26 个 `assets/cinderscapes/bettergrass/states` + 26 个 `data` 兼容数据，本移植未搬运；
+  1.5.2 的 `model` 兼容路径与 `cinderscapes:ash` 层也已一并移除（上游 2.0.x 同样没有 ash 层）。
 - 设置界面只暴露 `mode` 与 `better_snow`（与上游一致），没有复用上游 SpruceUI 的样式。

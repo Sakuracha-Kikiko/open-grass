@@ -3,10 +3,15 @@
   "open_grass.menu.info.2": "See tähendab, et plokkidel parema muru/lume funktsiooni lubamiseks",
   "open_grass.menu.info.3": "tuleb neid ressursipakkidega muuta.",
   "open_grass.menu.info.read_more": "Loe lisaks saidil: %s",
-  "open_grass.menu.title": "LambdaBetterGrass seadistus",
+  "open_grass.menu.title": "Open Grassi seadistus",
   "open_grass.menu.title.info": "Kuidas see mod töötab?",
+  "open_grass.mode.fancy": "Uhke",
+  "open_grass.mode.fast": "Kiire",
+  "open_grass.mode.fastest": "Kõige kiirem",
+  "open_grass.mode.off": "Väljas",
   "open_grass.option.better_snow": "Parem lumi",
   "open_grass.option.mode": "Parem muru",
+  "open_grass.sodium.page": "Seaded",
   "open_grass.tooltip.better_snow": "Lubab parema lume funktsiooni.\nLubamisel võivad mõned plokid saada lumise variandi ja/või täiendava lumekihi, kui lumi on lähedal.\nMärkus: see toimib ka teistel kihtidega lumesarnastel plokkidel, kui vajalikud failid on olemas.",
   "open_grass.tooltip.mode": "Lubab parema muru funktsiooni.\n - %s keelab parema muru funktsiooni täielikult.\n - %s kopeerib muruploki pealmise tekstuuri selle igale küljele. Sarnaneb OptiFine'i \"kiire\" valikuga.\n - %s ühendab muruplokitekstuurid nagu OptiFine'i \"uhke\" valik.\n - %s ühendab muruplokitekstuurid ja silub lähedalasuvate muruplokkide küljetekstuurid."
 }

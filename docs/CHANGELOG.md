@@ -1,6 +1,18 @@
 # Open Grass Changelog
 
-## Unreleased
+## 1.5.2.5
+
+- Completed the language files. Added Catalan (ca_es), Malay (ms_my),
+  Swedish (sv_se) and Malay in Jawi script (zlm_arab); filled in the missing
+  better-grass mode labels and Sodium page name in the existing languages;
+  renamed the settings screen title from "LambdaBetterGrass" to "Open Grass"
+  everywhere; and dropped the removed Cinderscapes ash example from the
+  Simplified Chinese better-snow tooltip.
+
+- Removed the legacy `model` layer type key and the `cinderscapes:ash`
+  layer inherited from 1.5.2. Every layer now renders a block state through
+  `display`; the `ash_layer` model and the per-block `ash` entries in the
+  data files were deleted. Upstream 2.0.x also ships no ash layer.
 
 - Added Sodium integration. When Sodium is installed, Open Grass
   registers a "Settings" page in Sodium's video settings screen through
@@ -52,7 +64,8 @@
   - `snow`, `moss` and `sculk` now draw vanilla states; `snowy_layer`,
     `mossy_layer` and `sculky_layer` were removed.
   - Layers follow resource packs and are culled like the vanilla block.
-  - The old `model` key still works, `ash` still uses it.
+  - The old `model` key was kept for compatibility (`ash` used it); both were
+    removed later, see Unreleased.
 - Documented the layer type format in the porting notes.
 
 ## 1.5.2.1

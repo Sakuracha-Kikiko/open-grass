@@ -1,0 +1,17 @@
+{
+  "open_grass.menu.info.1": "El mod utilitza fitxers de paquets de recursos per determinar quins blocs es veuen afectats.",
+  "open_grass.menu.info.2": "Això vol dir que per activar o desactivar la funció de millor herba/neu en els blocs,",
+  "open_grass.menu.info.3": "s'ha de modificar amb paquets de recursos.",
+  "open_grass.menu.info.read_more": "Més informació a: %s",
+  "open_grass.menu.title": "Configuració d'Open Grass",
+  "open_grass.menu.title.info": "Com funciona el mod?",
+  "open_grass.mode.fancy": "Detallat",
+  "open_grass.mode.fast": "Ràpid",
+  "open_grass.mode.fastest": "Molt ràpid",
+  "open_grass.mode.off": "Desactivat",
+  "open_grass.option.better_snow": "Millor neu",
+  "open_grass.option.mode": "Millor herba",
+  "open_grass.sodium.page": "Configuració",
+  "open_grass.tooltip.better_snow": "Activa la funció de millor neu.\nSi s'activa, alguns blocs poden mostrar una variant nevada i/o afegir una capa de neu quan hi ha neu a prop.\nNota: també funciona per a altres blocs similars a la neu que tinguin capes, si hi ha els fitxers correctes.",
+  "open_grass.tooltip.mode": "Activa la funció de millor herba.\n - %s desactiva completament la funció de millor herba.\n - %s copia la textura superior a totes les cares del bloc d'herba. Similar a l'opció Ràpid d'OptiFine.\n - %s connecta les textures del bloc d'herba com l'opció Detallat d'OptiFine.\n - %s connecta les textures del bloc d'herba i suavitza les textures laterals dels blocs d'herba propers."
+}

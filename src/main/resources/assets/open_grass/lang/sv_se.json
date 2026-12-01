@@ -1,0 +1,17 @@
+{
+  "open_grass.menu.info.1": "Modden använder filer från resurspaket för att avgöra vilka block som påverkas.",
+  "open_grass.menu.info.2": "Det betyder att för att aktivera eller inaktivera funktionen Bättre gräs/snö på block",
+  "open_grass.menu.info.3": "måste det ändras med resurspaket.",
+  "open_grass.menu.info.read_more": "Läs mer på: %s",
+  "open_grass.menu.title": "Open Grass-inställningar",
+  "open_grass.menu.title.info": "Hur fungerar modden?",
+  "open_grass.mode.fancy": "Snygg",
+  "open_grass.mode.fast": "Snabb",
+  "open_grass.mode.fastest": "Snabbast",
+  "open_grass.mode.off": "Av",
+  "open_grass.option.better_snow": "Bättre snö",
+  "open_grass.option.mode": "Bättre gräs",
+  "open_grass.sodium.page": "Inställningar",
+  "open_grass.tooltip.better_snow": "Aktiverar funktionen bättre snö.\nOm den är aktiverad kan vissa block få en snötäckt variant och/eller ett snölager när snö finns i närheten.\nNotera: detta fungerar även för andra snölika block som har lager om rätt filer finns.",
+  "open_grass.tooltip.mode": "Aktiverar funktionen bättre gräs.\n - %s inaktiverar funktionen bättre gräs helt.\n - %s kopierar den övre texturen till alla sidor av gräsblocket. Liknar OptiFines Snabb-alternativ.\n - %s kopplar samman gräsblockets texturer som OptiFines Snygg-alternativ.\n - %s kopplar samman gräsblockets texturer och mjukar upp sidotexturerna på närliggande gräsblock."
+}

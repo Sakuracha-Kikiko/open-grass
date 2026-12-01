@@ -34,8 +34,7 @@ import org.jetbrains.annotations.Nullable;
  *     <li>{@code display}: the block state rendered as the layer, defaults to the default state of {@code block};</li>
  *     <li>{@code match}: the blocks which count as this layer, either block identifiers, block states with
  *     properties (for example {@code minecraft:glow_lichen[down=true]}), or {@code #tags},
- *     defaults to {@code block} only;</li>
- *     <li>{@code model}: a legacy custom model rendered instead of {@code display}.</li>
+ *     defaults to {@code block} only.</li>
  * </ul>
  *
  * @author LambdAurora, Sakuracha Kikiko
@@ -54,18 +53,16 @@ public final class LBGLayerType {
     private final ResourceLocation id;
     private final Block block;
     private final BlockState displayState;
-    private final @Nullable ResourceLocation legacyModelId;
     private final Predicate<BlockState> matcher;
     private final String name;
     private final Set<RenderType> acceptedRenderLayers;
     private final @Nullable RenderType defaultRenderLayer;
 
-    private LBGLayerType(ResourceLocation id, Block block, BlockState displayState, @Nullable ResourceLocation legacyModelId,
+    private LBGLayerType(ResourceLocation id, Block block, BlockState displayState,
             Predicate<BlockState> matcher, Set<RenderType> acceptedRenderLayers, @Nullable RenderType defaultRenderLayer) {
         this.id = id;
         this.block = block;
         this.displayState = displayState;
-        this.legacyModelId = legacyModelId;
         this.matcher = matcher;
         this.name = id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
         this.acceptedRenderLayers = acceptedRenderLayers;
@@ -87,15 +84,6 @@ public final class LBGLayerType {
      */
     public BlockState displayState() {
         return this.displayState;
-    }
-
-    /**
-     * Returns the legacy custom model of this layer type, if any.
-     *
-     * @return the legacy model identifier, or {@code null} if the layer renders a block state instead
-     */
-    public @Nullable ResourceLocation legacyModelId() {
-        return this.legacyModelId;
     }
 
     public String getName() {
@@ -161,7 +149,6 @@ public final class LBGLayerType {
         }
 
         var displayState = parseDisplayState(id, block, json);
-        var legacyModelId = json.has("model") ? ResourceLocation.parse(json.get("model").getAsString()) : null;
         var matcher = parseMatcher(id, block, json);
 
         var accepted = new HashSet<RenderType>();
@@ -189,7 +176,7 @@ public final class LBGLayerType {
             }
         }
 
-        LBGData.layerTypes().add(new LBGLayerType(id, block, displayState, legacyModelId, matcher, accepted, defaultRenderLayer));
+        LBGData.layerTypes().add(new LBGLayerType(id, block, displayState, matcher, accepted, defaultRenderLayer));
     }
 
     private static BlockState parseDisplayState(ResourceLocation id, Block block, JsonObject json) {
