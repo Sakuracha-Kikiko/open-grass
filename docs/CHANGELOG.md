@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the missing layer metadata for end rods, tripwires and lit campfires,
+  matching upstream 2.0.x: moss on end rods, snow on tripwires (with a small
+  vertical offset), and no snow, moss or glow lichen on lit campfires.
+
 - Layer type files now accept both the 1.5.2 format and the LambdaBetterGrass
   2.0.x format. `block` can be a block id or a `{Name, Properties}` state
   object; `match` accepts strings, tags, bracket selectors, and
