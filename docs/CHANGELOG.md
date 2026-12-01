@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added Sodium integration. When Sodium is installed, Open Grass
+  registers a "Settings" page in Sodium's video settings screen through
+  Sodium's public configuration API, so the settings are reachable even
+  though Sodium replaces the vanilla video settings screen. Closing the
+  page returns to Sodium's screen. Sodium stays a soft dependency: the API
+  is compile-only and the entry point is declared as a
+  `sodium:config_api_user` mod property.
+
 - Added an "Open Grass" entry button to the vanilla video settings screen
   that opens the mod's settings. It sits at the bottom-left, next to the
   centered "Done" button, and moves to the title row when the window is too

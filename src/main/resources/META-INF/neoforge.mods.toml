@@ -22,3 +22,6 @@ type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="CLIENT"
+
+[modproperties.${mod_id}]
+"sodium:config_api_user" = "com.sakuracha.opengrass.client.compat.sodium.OpenGrassSodiumConfig"

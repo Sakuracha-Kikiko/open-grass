@@ -20,6 +20,7 @@ Minecraft 1.21.1 / NeoForge（21.1.x）上的移植。上游按 Quilt + Fabric R
 | `BlockBehaviour#getModelOffset` / `isSideSolidFullSquare` | `getOffset` / `isFaceSturdy(..., SupportType.FULL)` |
 | `Identifier`、`Registries.BLOCK` | `ResourceLocation`、`BuiltInRegistries.BLOCK` |
 | SpruceUI 设置界面 + ModMenu + `VideoOptionsScreenMixin` | 原生 `Screen` + `IConfigScreenFactory`；视频设置界面用 `ScreenEvent.Init.Post` 追加独立入口按钮，`ClientTickEvent.Post` 随窗口缩放重排（无 mixin） |
+| 视频设置入口（Sodium） | `SodiumOptionsGuiMixin` + `SodiumOptionPage`（2.0.4） | Sodium 0.8.14 的公开配置 API：`ConfigEntryPoint` + `createExternalPage()`，无 mixin；未安装 Sodium 时整类不加载 |
 | `@EventBusSubscriber(bus = MOD)`（已废弃） | `modEventBus.addListener(...)`（`OpenGrass` 构造器，客户端分支用 `FMLEnvironment.dist` 守卫） |
 
 ## 目录结构
@@ -49,6 +50,11 @@ com.sakuracha.opengrass
 - **层类型改为渲染原版方块状态**：1.5.2 给每种层烘焙一份自定义模型（`snowy_layer`、`mossy_layer`、
   `sculky_layer`），换资源包不会跟着变，剔除行为也不好；这里改成直接渲染该层对应的原版方块状态
   （见下面的「layer type 格式」），三个自定义模型文件随之删除。
+- **Sodium 集成**：Sodium 会整体替换原版视频设置界面，因此原版界面上的入口按钮在装了 Sodium 后不会出现；
+  这里改为通过 Sodium 0.8.14 的公开配置 API（`ConfigEntryPoint`、`ExternalPageBuilder`）往它的视频设置
+  页面列表里加一个「Open Grass → Settings」外部页，点击后打开同一个 `SettingsScreen`，父界面是 Sodium 的
+  视频设置界面，按 Esc / Done 原路返回。入口通过 `neoforge.mods.toml` 的 `sodium:config_api_user` 属性声明，
+  Sodium 不在时不会加载，也不产生硬依赖。
 - **`layer_types/ash.json`** 指向 `cinderscapes:ash`，未安装时自动跳过（日志里只加载 4 个 layer type）。
 - **1.21.1 改名**：`states/grass.json`、`data/grass.json` 已按 `short_grass` 处理；
   上游 `resourcepacks/default` 里的 `materialmaps` 是 Canvas 渲染器的材质映射（不是 OptiFine），已移除；
@@ -135,6 +141,9 @@ export JAVA_HOME=/path/to/jdk21
 ## 尚未完成 / 已知限制
 
 - 没有做单元测试；渲染验证靠日志与游戏内目视。
+- Sodium 集成要求 Sodium 0.8.14-beta.3 及以上（其公开配置 API 从 0.8.14 开始提供）；开发环境因此使用
+  NeoForge 21.1.262（Sodium 自身的最低要求），发布元数据仍声明 21.1.250。
+- 装了 Sodium 时，原版视频设置界面不会出现，入口只存在于 Sodium 的界面里；没有 Sodium 时入口按钮照旧。
 - 上游 `resourcepacks/32x` 只有 `pack.mcmeta` + `pack.png`（512×512 图标）三个条目，是空壳占位包，本移植未复刻，因此资源包界面里看不到它。
 - 不支持 Canvas 渲染器的 `materialmaps`；上游那三份（`bamboo`、`bamboo_sapling`、`grass`）已删除，NeoForge 上没有对应机制。
 - 上游主 jar 还内置了 26 个 `assets/cinderscapes/bettergrass/states` + 26 个 `data` 兼容数据，本移植未搬运（只保留了 `layer_types/ash.json`）；未安装 Cinderscapes 时无影响。

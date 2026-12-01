@@ -28,6 +28,10 @@ sourceSets.main.resources {
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        name = 'CaffeineMC'
+        url = 'https://maven.caffeinemc.net/releases'
+    }
 }
 
 base {
@@ -39,7 +43,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     // Specify the version of NeoForge to use.
-    version = project.neo_version
+    version = project.neo_dev_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -116,6 +120,9 @@ configurations {
 }
 
 dependencies {
+    // Sodium's public configuration API, used only for the optional video-settings integration.
+    compileOnly "net.caffeinemc:sodium-neoforge-api:${sodium_api_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
