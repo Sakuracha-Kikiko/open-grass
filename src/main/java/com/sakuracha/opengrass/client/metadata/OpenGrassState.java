@@ -2,7 +2,7 @@ package com.sakuracha.opengrass.client.metadata;
 
 import com.google.gson.JsonObject;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.model.LBGModelBaker;
+import com.sakuracha.opengrass.client.model.OpenGrassModelBaker;
 import java.util.ArrayList;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -18,12 +18,12 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public abstract class LBGState {
+public abstract class OpenGrassState {
     public static final String PATH_PREFIX = "bettergrass/states";
 
     protected final ResourceLocation id;
 
-    protected LBGState(ResourceLocation id) {
+    protected OpenGrassState(ResourceLocation id) {
         this.id = id;
     }
 
@@ -73,15 +73,15 @@ public abstract class LBGState {
      * @param sprites the texture getter
      * @return the wrapped model, or {@code null} if this state does not apply
      */
-    public abstract @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, LBGModelBaker baker,
+    public abstract @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, OpenGrassModelBaker baker,
             java.util.function.Function<Material, TextureAtlasSprite> sprites);
 
-    public static @Nullable LBGState create(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
+    public static @Nullable OpenGrassState create(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
         String type = json.has("type") ? json.get("type").getAsString() : "grass";
 
         return switch (type) {
-            case "grass" -> new LBGGrassState(id, block, json, resourceManager);
-            case "layer" -> new LBGLayerState(id, block, json, resourceManager);
+            case "grass" -> new OpenGrassGrassState(id, block, json, resourceManager);
+            case "layer" -> new OpenGrassLayerState(id, block, json, resourceManager);
             default -> {
                 OpenGrass.LOGGER.warn("Could not find type {} for metadata state {}.", type, id);
                 yield null;

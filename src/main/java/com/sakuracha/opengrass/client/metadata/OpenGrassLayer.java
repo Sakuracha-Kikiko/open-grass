@@ -3,8 +3,8 @@ package com.sakuracha.opengrass.client.metadata;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.util.LBGTextureGenerator;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.util.OpenGrassTextureGenerator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,10 +21,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGLayer {
+public final class OpenGrassLayer {
     private static final String[] TEXTURE_KINDS = {"connect", "blend_up", "blend_up_m", "arch"};
 
-    private final LBGMetadata parentMetadata;
+    private final OpenGrassMetadata parentMetadata;
     private final int index;
     private final int colorIndex;
     private final @Nullable ResourceLocation connectMask;
@@ -37,7 +37,7 @@ public final class LBGLayer {
     private final Map<String, NativeImage> images = new HashMap<>();
     private final Map<String, TextureAtlasSprite> bakedSprites = new HashMap<>();
 
-    public LBGLayer(LBGMetadata parentMetadata, JsonObject json) {
+    public OpenGrassLayer(OpenGrassMetadata parentMetadata, JsonObject json) {
         this.parentMetadata = parentMetadata;
         this.index = parentMetadata.nextLayerIndex();
         this.colorIndex = json.has("color_index") ? json.get("color_index").getAsInt() : -1;
@@ -90,24 +90,24 @@ public final class LBGLayer {
      * @param resourceManager the resource manager
      */
     public void buildTextures(ResourceManager resourceManager) {
-        var side = LBGTextureGenerator.getNativeImage(resourceManager, getTexturePath(this.sideTexture));
-        var top = LBGTextureGenerator.getNativeImage(resourceManager, getTexturePath(this.topTexture));
+        var side = OpenGrassTextureGenerator.getNativeImage(resourceManager, getTexturePath(this.sideTexture));
+        var top = OpenGrassTextureGenerator.getNativeImage(resourceManager, getTexturePath(this.topTexture));
         var name = textureName(this.parentMetadata.id);
 
-        var connectMaskImage = LBGTextureGenerator.getNativeImage(resourceManager, this.connectMask);
-        this.register("connect", LBGTextureGenerator.applyMask(side, top, connectMaskImage), name);
+        var connectMaskImage = OpenGrassTextureGenerator.getNativeImage(resourceManager, this.connectMask);
+        this.register("connect", OpenGrassTextureGenerator.applyMask(side, top, connectMaskImage), name);
         connectMaskImage.close();
 
-        var blendUpMaskImage = LBGTextureGenerator.getNativeImage(resourceManager, this.blendUpMask);
-        this.register("blend_up", LBGTextureGenerator.applyMask(side, top, blendUpMaskImage), name);
+        var blendUpMaskImage = OpenGrassTextureGenerator.getNativeImage(resourceManager, this.blendUpMask);
+        this.register("blend_up", OpenGrassTextureGenerator.applyMask(side, top, blendUpMaskImage), name);
         // Mirror the mask, not the composed texture: only the grass shape may flip, the dirt below it must stay as-is.
-        var mirroredBlendUpMaskImage = LBGTextureGenerator.mirrorImage(blendUpMaskImage);
+        var mirroredBlendUpMaskImage = OpenGrassTextureGenerator.mirrorImage(blendUpMaskImage);
         blendUpMaskImage.close();
-        this.register("blend_up_m", LBGTextureGenerator.applyMask(side, top, mirroredBlendUpMaskImage), name);
+        this.register("blend_up_m", OpenGrassTextureGenerator.applyMask(side, top, mirroredBlendUpMaskImage), name);
         mirroredBlendUpMaskImage.close();
 
-        var archMaskImage = LBGTextureGenerator.getNativeImage(resourceManager, this.archMask);
-        this.register("arch", LBGTextureGenerator.applyMask(side, top, archMaskImage), name);
+        var archMaskImage = OpenGrassTextureGenerator.getNativeImage(resourceManager, this.archMask);
+        this.register("arch", OpenGrassTextureGenerator.applyMask(side, top, archMaskImage), name);
         archMaskImage.close();
 
         side.close();
@@ -117,11 +117,11 @@ public final class LBGLayer {
     private void register(String kind, NativeImage image, String name) {
         var old = this.generated.get(kind);
         if (old != null) {
-            LBGData.removeImage(old);
+            OpenGrassData.removeImage(old);
         }
 
         this.images.put(kind, image);
-        this.generated.put(kind, LBGData.addImage(name + "_" + this.index + "_" + kind, image));
+        this.generated.put(kind, OpenGrassData.addImage(name + "_" + this.index + "_" + kind, image));
     }
 
     public void bakeTextures(Function<Material, TextureAtlasSprite> spriteGetter) {
@@ -134,7 +134,7 @@ public final class LBGLayer {
         }
     }
 
-    public static LBGLayer mergeLayers(LBGLayer parent, LBGLayer child) {
+    public static OpenGrassLayer mergeLayers(OpenGrassLayer parent, OpenGrassLayer child) {
         if (parent.colorIndex != child.colorIndex) {
             return parent;
         }
@@ -147,7 +147,7 @@ public final class LBGLayer {
                 continue;
             }
 
-            parent.register(kind, LBGTextureGenerator.applyMask(parentImage, childImage, childImage), name);
+            parent.register(kind, OpenGrassTextureGenerator.applyMask(parentImage, childImage, childImage), name);
         }
 
         return parent;

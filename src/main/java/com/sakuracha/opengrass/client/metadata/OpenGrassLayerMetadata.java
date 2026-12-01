@@ -1,7 +1,7 @@
 package com.sakuracha.opengrass.client.metadata;
 
 import com.google.gson.JsonObject;
-import com.sakuracha.opengrass.client.model.LBGModelBaker;
+import com.sakuracha.opengrass.client.model.OpenGrassModelBaker;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -22,8 +22,8 @@ import org.joml.Vector3f;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGLayerMetadata {
-    private final LBGLayerType layerType;
+public final class OpenGrassLayerMetadata {
+    private final OpenGrassLayerType layerType;
     private final StateDefinition<Block, BlockState> definition;
     private final boolean layerModel;
     private final @Nullable Vector3f offset;
@@ -33,7 +33,7 @@ public final class LBGLayerMetadata {
     private @Nullable BakedModel bakedLayerModel;
     private boolean layerModelBaked;
 
-    public LBGLayerMetadata(LBGLayerType layerType, StateDefinition<Block, BlockState> definition, JsonObject json) {
+    public OpenGrassLayerMetadata(OpenGrassLayerType layerType, StateDefinition<Block, BlockState> definition, JsonObject json) {
         this.layerType = layerType;
         this.definition = definition;
         this.layerModel = json.has("layer") && json.get("layer").getAsBoolean();
@@ -48,7 +48,7 @@ public final class LBGLayerMetadata {
         this.blockStateJson = json.has("block_state") ? json.getAsJsonObject("block_state") : null;
     }
 
-    public LBGLayerType layerType() {
+    public OpenGrassLayerType layerType() {
         return this.layerType;
     }
 
@@ -60,7 +60,7 @@ public final class LBGLayerMetadata {
         return this.offset;
     }
 
-    public @Nullable LBGCompiledLayerMetadata bake(LBGModelBaker baker, Function<Material, TextureAtlasSprite> sprites, String variant) {
+    public @Nullable OpenGrassCompiledLayerMetadata bake(OpenGrassModelBaker baker, Function<Material, TextureAtlasSprite> sprites, String variant) {
         BakedModel layer = null;
         if (this.layerModel) {
             if (!this.layerModelBaked) {
@@ -83,10 +83,10 @@ public final class LBGLayerMetadata {
             return null;
         }
 
-        return new LBGCompiledLayerMetadata(this.layerType, this.offset, layer, alternate);
+        return new OpenGrassCompiledLayerMetadata(this.layerType, this.offset, layer, alternate);
     }
 
-    private @Nullable UnbakedModel getAlternateUnbaked(LBGModelBaker baker, String variant) {
+    private @Nullable UnbakedModel getAlternateUnbaked(OpenGrassModelBaker baker, String variant) {
         if (this.blockStateJson == null) {
             return null;
         }

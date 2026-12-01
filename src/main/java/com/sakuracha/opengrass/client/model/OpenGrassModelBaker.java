@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author Sakuracha Kikiko
  */
-public final class LBGModelBaker implements ModelBaker {
+public final class OpenGrassModelBaker implements ModelBaker {
     private final ResourceManager resourceManager;
     private final java.util.function.Function<Material, TextureAtlasSprite> sprites;
     private final @Nullable Map<ModelResourceLocation, BakedModel> vanillaModels;
@@ -33,11 +33,11 @@ public final class LBGModelBaker implements ModelBaker {
     private final Map<CacheKey, BakedModel> bakedModels = new HashMap<>();
     private final Set<ResourceLocation> loading = new HashSet<>();
 
-    public LBGModelBaker(ResourceManager resourceManager, java.util.function.Function<Material, TextureAtlasSprite> sprites) {
+    public OpenGrassModelBaker(ResourceManager resourceManager, java.util.function.Function<Material, TextureAtlasSprite> sprites) {
         this(resourceManager, sprites, null);
     }
 
-    public LBGModelBaker(ResourceManager resourceManager, java.util.function.Function<Material, TextureAtlasSprite> sprites,
+    public OpenGrassModelBaker(ResourceManager resourceManager, java.util.function.Function<Material, TextureAtlasSprite> sprites,
             @Nullable Map<ModelResourceLocation, BakedModel> vanillaModels) {
         this.resourceManager = resourceManager;
         this.sprites = sprites;

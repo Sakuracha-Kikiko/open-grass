@@ -1,8 +1,8 @@
 package com.sakuracha.opengrass.client.model;
 
 import com.sakuracha.opengrass.Config;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.metadata.LBGCompiledLayerMetadata;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.metadata.OpenGrassCompiledLayerMetadata;
 import com.sakuracha.opengrass.client.util.LayeredBlockUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,10 +23,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGLayerBakedModel extends BakedModelWrapper<BakedModel> {
-    private final List<LBGCompiledLayerMetadata> metadatas;
+public final class OpenGrassLayerBakedModel extends BakedModelWrapper<BakedModel> {
+    private final List<OpenGrassCompiledLayerMetadata> metadatas;
 
-    public LBGLayerBakedModel(BakedModel originalModel, List<LBGCompiledLayerMetadata> metadatas) {
+    public OpenGrassLayerBakedModel(BakedModel originalModel, List<OpenGrassCompiledLayerMetadata> metadatas) {
         super(originalModel);
         this.metadatas = List.copyOf(metadatas);
     }
@@ -36,7 +36,7 @@ public final class LBGLayerBakedModel extends BakedModelWrapper<BakedModel> {
         // The layer models need the world and position to figure out whether a layer should be drawn,
         // and this wrapper can be the outermost one for layer states (such as fences or carpets).
         return super.getModelData(level, pos, state, data).derive()
-                .with(LBGData.BLOCK_CONTEXT, new LBGData.BlockContext(level, pos))
+                .with(OpenGrassData.BLOCK_CONTEXT, new OpenGrassData.BlockContext(level, pos))
                 .build();
     }
 
@@ -48,7 +48,7 @@ public final class LBGLayerBakedModel extends BakedModelWrapper<BakedModel> {
             return base;
         }
 
-        var context = data.get(LBGData.BLOCK_CONTEXT);
+        var context = data.get(OpenGrassData.BLOCK_CONTEXT);
         if (context == null) {
             return base;
         }
@@ -74,7 +74,7 @@ public final class LBGLayerBakedModel extends BakedModelWrapper<BakedModel> {
                 // The layer is the model of a block state of the game, so it has to be queried with its own state.
                 // A null render type is passed on purpose: the layer is emitted in the render types of the block it
                 // covers, while models such as multipart ones filter their quads on the render type they support.
-                result.addAll(LBGQuadUtil.prepareLayerQuads(
+                result.addAll(OpenGrassQuadUtil.prepareLayerQuads(
                         layerModel.getQuads(metadata.layerType().displayState(), side, rand, ModelData.EMPTY, null),
                         state.getOffset(level, pos)));
             }
@@ -82,7 +82,7 @@ public final class LBGLayerBakedModel extends BakedModelWrapper<BakedModel> {
             if (alternateModel != null) {
                 result.addAll(alternateModel.getQuads(state, side, rand, data, renderType));
             } else {
-                result.addAll(LBGQuadUtil.translate(base, metadata.offset()));
+                result.addAll(OpenGrassQuadUtil.translate(base, metadata.offset()));
             }
 
             return result;

@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
  *
  * @author LambdaURORA, Sakuracha Kikiko
  */
-public enum LBGMode {
+public enum OpenGrassMode {
     OFF(ChatFormatting.RED),
     FASTEST(ChatFormatting.GOLD),
     FAST(ChatFormatting.YELLOW),
@@ -17,7 +17,7 @@ public enum LBGMode {
 
     private final ChatFormatting color;
 
-    LBGMode(ChatFormatting color) {
+    OpenGrassMode(ChatFormatting color) {
         this.color = color;
     }
 
@@ -25,7 +25,7 @@ public enum LBGMode {
         return this != OFF;
     }
 
-    public LBGMode next() {
+    public OpenGrassMode next() {
         var values = values();
         return values[(this.ordinal() + 1) % values.length];
     }
@@ -38,7 +38,7 @@ public enum LBGMode {
         return this.name().toLowerCase(Locale.ROOT);
     }
 
-    public static LBGMode byId(String id) {
+    public static OpenGrassMode byId(String id) {
         for (var mode : values()) {
             if (mode.getName().equalsIgnoreCase(id)) {
                 return mode;

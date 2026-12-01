@@ -17,10 +17,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author Sakuracha Kikiko
  */
-public final class LBGRenderTypeBakedModel extends BakedModelWrapper<BakedModel> {
+public final class OpenGrassRenderTypeBakedModel extends BakedModelWrapper<BakedModel> {
     private final ChunkRenderTypeSet renderTypes;
 
-    public LBGRenderTypeBakedModel(BakedModel originalModel, RenderType renderType) {
+    public OpenGrassRenderTypeBakedModel(BakedModel originalModel, RenderType renderType) {
         super(originalModel);
         this.renderTypes = ChunkRenderTypeSet.of(renderType);
     }

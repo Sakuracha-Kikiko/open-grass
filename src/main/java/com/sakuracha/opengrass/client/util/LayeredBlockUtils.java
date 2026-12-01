@@ -1,9 +1,9 @@
 package com.sakuracha.opengrass.client.util;
 
 import com.sakuracha.opengrass.Config;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.metadata.LBGLayerState;
-import com.sakuracha.opengrass.client.metadata.LBGLayerType;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.metadata.OpenGrassLayerState;
+import com.sakuracha.opengrass.client.metadata.OpenGrassLayerType;
 import java.util.List;
 import java.util.function.DoublePredicate;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -47,11 +47,11 @@ public final class LayeredBlockUtils {
             return false;
         }
 
-        if (!(LBGData.state(stateId) instanceof LBGLayerState layerState)) {
+        if (!(OpenGrassData.state(stateId) instanceof OpenGrassLayerState layerState)) {
             return false;
         }
 
-        var variant = LBGData.variantOf(upState);
+        var variant = OpenGrassData.variantOf(upState);
         boolean[] shouldBeSnowy = {false};
         layerState.forEach(variant, metadata -> {
             if (metadata.layerType().getName().equals("snow") && metadata.hasLayerModel()) {
@@ -110,7 +110,7 @@ public final class LayeredBlockUtils {
      * @param onlySourceBlock whether only the layer blocks should be considered
      * @return the amount of nearby layered blocks
      */
-    public static int getNearbyLayeredBlocks(BlockAndTintGetter level, BlockPos pos, LBGLayerType layerType, Block type,
+    public static int getNearbyLayeredBlocks(BlockAndTintGetter level, BlockPos pos, OpenGrassLayerType layerType, Block type,
             boolean onlySourceBlock) {
         int count = 0;
 
@@ -130,7 +130,7 @@ public final class LayeredBlockUtils {
         return count;
     }
 
-    private static int getNearbyBlockLayers(BlockAndTintGetter level, BlockPos pos, LBGLayerType layerType) {
+    private static int getNearbyBlockLayers(BlockAndTintGetter level, BlockPos pos, OpenGrassLayerType layerType) {
         int count = 0;
 
         for (var direction : HORIZONTAL_DIRECTIONS) {

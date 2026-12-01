@@ -3,9 +3,9 @@ package com.sakuracha.opengrass.client.metadata;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.model.LBGLayerBakedModel;
-import com.sakuracha.opengrass.client.model.LBGModelBaker;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.model.OpenGrassLayerBakedModel;
+import com.sakuracha.opengrass.client.model.OpenGrassModelBaker;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGLayerState extends LBGState {
+public final class OpenGrassLayerState extends OpenGrassState {
     private static final JsonObject DEFAULT_METADATA_LAYER_JSON = new JsonObject();
 
     static {
@@ -33,9 +33,9 @@ public final class LBGLayerState extends LBGState {
     }
 
     private final Block block;
-    private final Map<String, List<LBGLayerMetadata>> metadatas = new LinkedHashMap<>();
+    private final Map<String, List<OpenGrassLayerMetadata>> metadatas = new LinkedHashMap<>();
 
-    public LBGLayerState(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
+    public OpenGrassLayerState(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
         super(id);
         this.block = block;
 
@@ -60,7 +60,7 @@ public final class LBGLayerState extends LBGState {
     private void loadVariant(String variant, JsonObject json, ResourceManager resourceManager) {
         var metadataId = ResourceLocation.parse(json.get("data").getAsString());
 
-        for (var layerType : LBGData.layerTypes()) {
+        for (var layerType : OpenGrassData.layerTypes()) {
             this.putOrReplaceMetadata(variant, layerType, DEFAULT_METADATA_LAYER_JSON);
         }
 
@@ -73,7 +73,7 @@ public final class LBGLayerState extends LBGState {
                         continue;
                     }
 
-                    var layerType = LBGLayerType.fromName(entry.getKey());
+                    var layerType = OpenGrassLayerType.fromName(entry.getKey());
                     if (layerType != null) {
                         this.putOrReplaceMetadata(variant, layerType, entry.getValue().getAsJsonObject());
                     }
@@ -84,10 +84,10 @@ public final class LBGLayerState extends LBGState {
         }
     }
 
-    private void putOrReplaceMetadata(String variant, LBGLayerType layerType, JsonObject json) {
+    private void putOrReplaceMetadata(String variant, OpenGrassLayerType layerType, JsonObject json) {
         var list = this.metadatas.computeIfAbsent(variant, k -> new ArrayList<>());
         list.removeIf(metadata -> metadata.layerType() == layerType);
-        list.add(new LBGLayerMetadata(layerType, this.block.getStateDefinition(), json));
+        list.add(new OpenGrassLayerMetadata(layerType, this.block.getStateDefinition(), json));
     }
 
     /**
@@ -96,7 +96,7 @@ public final class LBGLayerState extends LBGState {
      * @param variant the model variant
      * @param consumer the consumer
      */
-    public void forEach(String variant, Consumer<LBGLayerMetadata> consumer) {
+    public void forEach(String variant, Consumer<OpenGrassLayerMetadata> consumer) {
         for (var entry : this.metadatas.entrySet()) {
             if (entry.getKey().equals("*") || matchVariant(variant, entry.getKey())) {
                 entry.getValue().forEach(consumer);
@@ -106,14 +106,14 @@ public final class LBGLayerState extends LBGState {
     }
 
     @Override
-    public @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, LBGModelBaker baker,
+    public @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, OpenGrassModelBaker baker,
             java.util.function.Function<Material, TextureAtlasSprite> sprites) {
         for (var entry : this.metadatas.entrySet()) {
             if (!entry.getKey().equals("*") && !matchVariant(variant, entry.getKey())) {
                 continue;
             }
 
-            var compiled = new ArrayList<LBGCompiledLayerMetadata>();
+            var compiled = new ArrayList<OpenGrassCompiledLayerMetadata>();
             for (var metadata : entry.getValue()) {
                 var layerMetadata = metadata.bake(baker, sprites, variant);
                 if (layerMetadata != null) {
@@ -121,7 +121,7 @@ public final class LBGLayerState extends LBGState {
                 }
             }
 
-            return compiled.isEmpty() ? null : new LBGLayerBakedModel(base, compiled);
+            return compiled.isEmpty() ? null : new OpenGrassLayerBakedModel(base, compiled);
         }
 
         return null;

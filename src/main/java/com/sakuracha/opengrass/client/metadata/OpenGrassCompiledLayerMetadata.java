@@ -9,13 +9,13 @@ import org.joml.Vector3f;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGCompiledLayerMetadata {
-    private final LBGLayerType layerType;
+public final class OpenGrassCompiledLayerMetadata {
+    private final OpenGrassLayerType layerType;
     private final @Nullable Vector3f offset;
     private final @Nullable BakedModel layerModel;
     private final @Nullable BakedModel alternateModel;
 
-    public LBGCompiledLayerMetadata(LBGLayerType layerType, @Nullable Vector3f offset, @Nullable BakedModel layerModel,
+    public OpenGrassCompiledLayerMetadata(OpenGrassLayerType layerType, @Nullable Vector3f offset, @Nullable BakedModel layerModel,
             @Nullable BakedModel alternateModel) {
         this.layerType = layerType;
         this.offset = offset;
@@ -23,7 +23,7 @@ public final class LBGCompiledLayerMetadata {
         this.alternateModel = alternateModel;
     }
 
-    public LBGLayerType layerType() {
+    public OpenGrassLayerType layerType() {
         return this.layerType;
     }
 

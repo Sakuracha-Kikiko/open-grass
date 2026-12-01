@@ -2,12 +2,12 @@ package com.sakuracha.opengrass.client.event;
 
 import com.mojang.serialization.MapCodec;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.metadata.LBGGrassState;
-import com.sakuracha.opengrass.client.metadata.LBGLayerState;
-import com.sakuracha.opengrass.client.model.LBGModelBaker;
-import com.sakuracha.opengrass.client.model.LBGRenderTypeBakedModel;
-import com.sakuracha.opengrass.client.resource.LBGSpriteSource;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.metadata.OpenGrassGrassState;
+import com.sakuracha.opengrass.client.metadata.OpenGrassLayerState;
+import com.sakuracha.opengrass.client.model.OpenGrassModelBaker;
+import com.sakuracha.opengrass.client.model.OpenGrassRenderTypeBakedModel;
+import com.sakuracha.opengrass.client.resource.OpenGrassSpriteSource;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.RenderType;
@@ -30,15 +30,15 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author Sakuracha Kikiko
  */
-public final class LBGClientEvents {
+public final class OpenGrassClientEvents {
     private static @Nullable SpriteSourceType spriteSourceType;
 
-    private LBGClientEvents() {
+    private OpenGrassClientEvents() {
     }
 
     public static void register(IEventBus modEventBus) {
-        modEventBus.addListener(LBGClientEvents::onRegisterSpriteSourceTypes);
-        modEventBus.addListener(LBGClientEvents::onModifyBakingResult);
+        modEventBus.addListener(OpenGrassClientEvents::onRegisterSpriteSourceTypes);
+        modEventBus.addListener(OpenGrassClientEvents::onModifyBakingResult);
     }
 
     public static SpriteSourceType spriteSourceType() {
@@ -50,13 +50,13 @@ public final class LBGClientEvents {
     }
 
     public static void onRegisterSpriteSourceTypes(RegisterSpriteSourceTypesEvent event) {
-        var type = new SpriteSourceType(MapCodec.unit(LBGSpriteSource.INSTANCE));
+        var type = new SpriteSourceType(MapCodec.unit(OpenGrassSpriteSource.INSTANCE));
         spriteSourceType = type;
         event.register(OpenGrass.id("generated"), type);
     }
 
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        var resourceManager = LBGData.resourceManager();
+        var resourceManager = OpenGrassData.resourceManager();
         if (resourceManager == null) {
             return;
         }
@@ -66,7 +66,7 @@ public final class LBGClientEvents {
         // Snapshot the baked models before wrapping any of them, as the models of the layer display states
         // have to be the vanilla ones and not the wrappers added below.
         var bakedModels = Map.copyOf(models);
-        var baker = new LBGModelBaker(resourceManager, sprites, bakedModels);
+        var baker = new OpenGrassModelBaker(resourceManager, sprites, bakedModels);
         var stateCache = new HashMap<Block, Map<String, BlockState>>();
 
         // The states which provide the snowy model variant have to be wrapped first so the normal variant can
@@ -82,7 +82,7 @@ public final class LBGClientEvents {
 
     private static void wrapModel(Map.Entry<ModelResourceLocation, BakedModel> entry, boolean snowyPass,
             java.util.function.Function<net.minecraft.client.resources.model.Material, TextureAtlasSprite> sprites,
-            LBGModelBaker baker, Map<Block, Map<String, BlockState>> stateCache) {
+            OpenGrassModelBaker baker, Map<Block, Map<String, BlockState>> stateCache) {
         var key = entry.getKey();
         if (key.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT)) {
             return;
@@ -93,12 +93,12 @@ public final class LBGClientEvents {
             return;
         }
 
-        var state = LBGData.state(block);
+        var state = OpenGrassData.state(block);
         if (state == null) {
             return;
         }
 
-        boolean snowyProvider = state instanceof LBGGrassState grass && grass.isSnowyProvider(key.getVariant());
+        boolean snowyProvider = state instanceof OpenGrassGrassState grass && grass.isSnowyProvider(key.getVariant());
         if (snowyProvider != snowyPass) {
             return;
         }
@@ -118,7 +118,7 @@ public final class LBGClientEvents {
         var states = cache.computeIfAbsent(block, key -> {
             var result = new HashMap<String, BlockState>();
             for (var state : key.getStateDefinition().getPossibleStates()) {
-                result.put(LBGData.variantOf(state), state);
+                result.put(OpenGrassData.variantOf(state), state);
             }
             return result;
         });
@@ -141,7 +141,7 @@ public final class LBGClientEvents {
             }
 
             var block = BuiltInRegistries.BLOCK.getOptional(key.id()).orElse(null);
-            if (block == null || !(LBGData.state(block) instanceof LBGLayerState)) {
+            if (block == null || !(OpenGrassData.state(block) instanceof OpenGrassLayerState)) {
                 continue;
             }
 
@@ -150,7 +150,7 @@ public final class LBGClientEvents {
                 RenderType forced = null;
                 if (blockState != null) {
                     var renderTypes = entry.getValue().getRenderTypes(blockState, random, ModelData.EMPTY);
-                    for (var layerType : LBGData.layerTypes()) {
+                    for (var layerType : OpenGrassData.layerTypes()) {
                         forced = layerType.renderTypeFor(renderTypes);
                         if (forced != null) {
                             break;
@@ -162,11 +162,11 @@ public final class LBGClientEvents {
             }
 
             var renderType = forcedRenderTypes.get(block);
-            if (renderType == null || entry.getValue() instanceof LBGRenderTypeBakedModel) {
+            if (renderType == null || entry.getValue() instanceof OpenGrassRenderTypeBakedModel) {
                 continue;
             }
 
-            entry.setValue(new LBGRenderTypeBakedModel(entry.getValue(), renderType));
+            entry.setValue(new OpenGrassRenderTypeBakedModel(entry.getValue(), renderType));
         }
     }
 }

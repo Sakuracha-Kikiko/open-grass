@@ -3,8 +3,8 @@ package com.sakuracha.opengrass.client;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.metadata.LBGLayerType;
-import com.sakuracha.opengrass.client.metadata.LBGState;
+import com.sakuracha.opengrass.client.metadata.OpenGrassLayerType;
+import com.sakuracha.opengrass.client.metadata.OpenGrassState;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -31,17 +31,17 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
  *
  * @author Sakuracha Kikiko
  */
-public final class LBGData {
+public final class OpenGrassData {
     public static final ModelProperty<BlockContext> BLOCK_CONTEXT = new ModelProperty<>();
 
-    private static final Map<ResourceLocation, LBGState> STATES = new HashMap<>();
-    private static final List<LBGLayerType> LAYER_TYPES = new ArrayList<>();
+    private static final Map<ResourceLocation, OpenGrassState> STATES = new HashMap<>();
+    private static final List<OpenGrassLayerType> LAYER_TYPES = new ArrayList<>();
     private static final Map<ResourceLocation, NativeImage> IMAGES = new LinkedHashMap<>();
 
     private static ResourceManager resourceManager;
     private static int imageCounter;
 
-    private LBGData() {
+    private OpenGrassData() {
     }
 
     public record BlockContext(BlockAndTintGetter level, BlockPos pos) {
@@ -51,11 +51,11 @@ public final class LBGData {
         return resourceManager;
     }
 
-    public static Collection<LBGState> states() {
+    public static Collection<OpenGrassState> states() {
         return STATES.values();
     }
 
-    public static LBGState state(Block block) {
+    public static OpenGrassState state(Block block) {
         return STATES.get(BuiltInRegistries.BLOCK.getKey(block));
     }
 
@@ -65,15 +65,15 @@ public final class LBGData {
      * @param id the identifier of the state
      * @return the state, or {@code null} if there is none
      */
-    public static LBGState state(ResourceLocation id) {
+    public static OpenGrassState state(ResourceLocation id) {
         return STATES.get(id);
     }
 
-    public static LBGState state(BlockState state) {
+    public static OpenGrassState state(BlockState state) {
         return state(state.getBlock());
     }
 
-    public static List<LBGLayerType> layerTypes() {
+    public static List<OpenGrassLayerType> layerTypes() {
         return LAYER_TYPES;
     }
 
@@ -108,7 +108,7 @@ public final class LBGData {
      * @param resourceManager the resource manager
      */
     public static void reload(ResourceManager resourceManager) {
-        LBGData.resourceManager = resourceManager;
+        OpenGrassData.resourceManager = resourceManager;
         STATES.clear();
         LAYER_TYPES.clear();
         IMAGES.clear();
@@ -117,16 +117,16 @@ public final class LBGData {
         var layerTypes = resourceManager.listResources("bettergrass/layer_types", path -> path.getPath().endsWith(".json"));
         for (var entry : layerTypes.entrySet()) {
             try (var reader = entry.getValue().openAsReader()) {
-                LBGLayerType.load(entry.getKey(), JsonParser.parseReader(reader).getAsJsonObject());
+                OpenGrassLayerType.load(entry.getKey(), JsonParser.parseReader(reader).getAsJsonObject());
             } catch (Exception e) {
                 OpenGrass.LOGGER.warn("Failed to load layer type {}.", entry.getKey(), e);
             }
         }
 
-        var states = resourceManager.listResources(LBGState.PATH_PREFIX, path -> path.getPath().endsWith(".json"));
+        var states = resourceManager.listResources(OpenGrassState.PATH_PREFIX, path -> path.getPath().endsWith(".json"));
         for (var entry : states.entrySet()) {
             var path = entry.getKey();
-            var file = path.getPath().substring(LBGState.PATH_PREFIX.length() + 1);
+            var file = path.getPath().substring(OpenGrassState.PATH_PREFIX.length() + 1);
             if (!file.endsWith(".json")) {
                 continue;
             }
@@ -139,7 +139,7 @@ public final class LBGData {
             }
 
             try (var reader = entry.getValue().openAsReader()) {
-                var state = LBGState.create(blockId, block, JsonParser.parseReader(reader).getAsJsonObject(), resourceManager);
+                var state = OpenGrassState.create(blockId, block, JsonParser.parseReader(reader).getAsJsonObject(), resourceManager);
                 if (state != null) {
                     STATES.put(blockId, state);
                 }

@@ -1,9 +1,9 @@
 package com.sakuracha.opengrass.client.model;
 
 import com.sakuracha.opengrass.Config;
-import com.sakuracha.opengrass.LBGMode;
-import com.sakuracha.opengrass.client.LBGData;
-import com.sakuracha.opengrass.client.metadata.LBGMetadata;
+import com.sakuracha.opengrass.OpenGrassMode;
+import com.sakuracha.opengrass.client.OpenGrassData;
+import com.sakuracha.opengrass.client.metadata.OpenGrassMetadata;
 import com.sakuracha.opengrass.client.util.LayeredBlockUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +26,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
-    private final LBGMetadata metadata;
+public final class OpenGrassBakedModel extends BakedModelWrapper<BakedModel> {
+    private final OpenGrassMetadata metadata;
 
-    public LBGBakedModel(BakedModel originalModel, LBGMetadata metadata) {
+    public OpenGrassBakedModel(BakedModel originalModel, OpenGrassMetadata metadata) {
         super(originalModel);
         this.metadata = metadata;
     }
@@ -37,7 +37,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         return super.getModelData(level, pos, state, data).derive()
-                .with(LBGData.BLOCK_CONTEXT, new LBGData.BlockContext(level, pos))
+                .with(OpenGrassData.BLOCK_CONTEXT, new OpenGrassData.BlockContext(level, pos))
                 .build();
     }
 
@@ -53,7 +53,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
             return super.getQuads(state, side, rand, data, renderType);
         }
 
-        var context = data.get(LBGData.BLOCK_CONTEXT);
+        var context = data.get(OpenGrassData.BLOCK_CONTEXT);
         if (context == null) {
             return super.getQuads(state, side, rand, data, renderType);
         }
@@ -84,7 +84,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
         return result;
     }
 
-    private BakedQuad editQuad(BakedQuad quad, BlockState state, LBGData.BlockContext context, LBGMode mode) {
+    private BakedQuad editQuad(BakedQuad quad, BlockState state, OpenGrassData.BlockContext context, OpenGrassMode mode) {
         if (!LayeredBlockUtils.canEditQuad(quad)) {
             return quad;
         }
@@ -97,7 +97,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
         var level = context.level();
         var pos = context.pos();
 
-        if (mode == LBGMode.FASTEST) {
+        if (mode == OpenGrassMode.FASTEST) {
             return spriteBake(quad, layer, "connect");
         }
 
@@ -116,7 +116,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
             }
         }
 
-        if (mode != LBGMode.FANCY) {
+        if (mode != OpenGrassMode.FANCY) {
             return quad;
         }
 
@@ -138,7 +138,7 @@ public final class LBGBakedModel extends BakedModelWrapper<BakedModel> {
         return quad;
     }
 
-    private static BakedQuad spriteBake(BakedQuad quad, com.sakuracha.opengrass.client.metadata.LBGLayer layer, String kind) {
-        return LBGQuadUtil.withSprite(quad, layer.getBakedTexture(kind));
+    private static BakedQuad spriteBake(BakedQuad quad, com.sakuracha.opengrass.client.metadata.OpenGrassLayer layer, String kind) {
+        return OpenGrassQuadUtil.withSprite(quad, layer.getBakedTexture(kind));
     }
 }

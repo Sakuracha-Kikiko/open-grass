@@ -13,10 +13,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGTextureGenerator {
+public final class OpenGrassTextureGenerator {
     private static final ResourceLocation FALLBACK_TEXTURE = OpenGrass.id("textures/block/transparent.png");
 
-    private LBGTextureGenerator() {
+    private OpenGrassTextureGenerator() {
     }
 
     public static NativeImage getFallbackNativeImage(ResourceManager resourceManager) {

@@ -1,7 +1,7 @@
 package com.sakuracha.opengrass.client.gui;
 
 import com.sakuracha.opengrass.Config;
-import com.sakuracha.opengrass.LBGMode;
+import com.sakuracha.opengrass.OpenGrassMode;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -48,7 +48,7 @@ public final class SettingsScreen extends Screen {
                 })
                 .bounds(this.width / 2 - 205, this.height / 4 - buttonHeight, 200, buttonHeight)
                 .tooltip(Tooltip.create(Component.translatable("open_grass.tooltip.mode",
-                        LBGMode.OFF.getText(), LBGMode.FASTEST.getText(), LBGMode.FAST.getText(), LBGMode.FANCY.getText())))
+                        OpenGrassMode.OFF.getText(), OpenGrassMode.FASTEST.getText(), OpenGrassMode.FAST.getText(), OpenGrassMode.FANCY.getText())))
                 .build());
 
         this.addRenderableWidget(Button.builder(this.betterSnowText(), button -> {

@@ -16,10 +16,10 @@ import org.joml.Vector3f;
  *
  * @author Sakuracha Kikiko
  */
-public final class LBGQuadUtil {
+public final class OpenGrassQuadUtil {
     private static final int UV_OFFSET = 4;
 
-    private LBGQuadUtil() {
+    private OpenGrassQuadUtil() {
     }
 
     /**

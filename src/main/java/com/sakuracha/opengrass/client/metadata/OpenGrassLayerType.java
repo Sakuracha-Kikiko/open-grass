@@ -3,7 +3,7 @@ package com.sakuracha.opengrass.client.metadata;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.LBGData;
+import com.sakuracha.opengrass.client.OpenGrassData;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGLayerType {
+public final class OpenGrassLayerType {
     private static final Map<String, RenderType> NAMED_RENDER_LAYERS = new HashMap<>();
 
     static {
@@ -58,7 +58,7 @@ public final class LBGLayerType {
     private final Set<RenderType> acceptedRenderLayers;
     private final @Nullable RenderType defaultRenderLayer;
 
-    private LBGLayerType(ResourceLocation id, Block block, BlockState displayState,
+    private OpenGrassLayerType(ResourceLocation id, Block block, BlockState displayState,
             Predicate<BlockState> matcher, Set<RenderType> acceptedRenderLayers, @Nullable RenderType defaultRenderLayer) {
         this.id = id;
         this.block = block;
@@ -176,7 +176,7 @@ public final class LBGLayerType {
             }
         }
 
-        LBGData.layerTypes().add(new LBGLayerType(id, block, displayState, matcher, accepted, defaultRenderLayer));
+        OpenGrassData.layerTypes().add(new OpenGrassLayerType(id, block, displayState, matcher, accepted, defaultRenderLayer));
     }
 
     private static BlockState parseDisplayState(ResourceLocation id, Block block, JsonObject json) {
@@ -294,8 +294,8 @@ public final class LBGLayerType {
         return parsed.isPresent() && parsed.get().equals(state.getValue(property));
     }
 
-    public static @Nullable LBGLayerType fromName(String name) {
-        for (var type : LBGData.layerTypes()) {
+    public static @Nullable OpenGrassLayerType fromName(String name) {
+        for (var type : OpenGrassData.layerTypes()) {
             if (type.name.equals(name)) {
                 return type;
             }

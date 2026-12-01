@@ -11,9 +11,9 @@ Minecraft 1.21.1 / NeoForge（21.1.x）上的移植。上游按 Quilt + Fabric R
 | `ModelLoadingPlugin` + `ModelModifier.WRAP_PHASE` | `ModelEvent.ModifyBakingResult` + `BlockModelShaper.stateToModelLocation` 逐 state 替换 |
 | FRAPI `emitBlockQuads` / `pushTransform` | `BakedModelWrapper` + 5 参 `getQuads(state, side, rand, data, renderType)`，顶点数组直接改写 |
 | FRAPI `quad.colorIndex()` / `nominalFace()` | `BakedQuad#getTintIndex()` / `getDirection()` |
-| FRAPI `spriteBake(sprite, BAKE_LOCK_UV)` | `LBGQuadUtil#withSprite`：把顶点 UV（int 偏移 4、5）重映射到 `sprite.getU(u / 16f)` |
+| FRAPI `spriteBake(sprite, BAKE_LOCK_UV)` | `OpenGrassQuadUtil#withSprite`：把顶点 UV（int 偏移 4、5）重映射到 `sprite.getU(u / 16f)` |
 | FRAPI `materialFinder().ambientOcclusion(FALSE)` | `new BakedQuad(vertices, tint, dir, sprite, shade, false)` |
-| `world.getBlockState(pos)` 由 FRAPI 直接传入 | `getModelData(level, pos, state, data)` 写入 `LBGData.BLOCK_CONTEXT`，渲染期取出 |
+| `world.getBlockState(pos)` 由 FRAPI 直接传入 | `getModelData(level, pos, state, data)` 写入 `OpenGrassData.BLOCK_CONTEXT`，渲染期取出 |
 | `BlockRenderLayerMap.put` 全局改层 | 包装宿主方块的 `getRenderTypes(...)` 返回 `ChunkRenderTypeSet`，并让 `getQuads` 忽略 render type 参数把 quad 全交出去 |
 | `InMemoryResourcePack` + 强制 resource reload | 自定义 `SpriteSource`（`open_grass:generated`）+ 自带 `assets/minecraft/atlases/blocks.json` |
 | `ModelVariantMap.fromJson`（内联 block_state） | `BlockModelDefinition.fromStream(Context#setDefinition(...))` + `IModelBakerExtension#bakeUncached` |
@@ -27,12 +27,12 @@ Minecraft 1.21.1 / NeoForge（21.1.x）上的移植。上游按 Quilt + Fabric R
 
 ```
 com.sakuracha.opengrass
-├── OpenGrass / Config / LBGMode          入口、配置（ModConfigSpec）、渲染模式枚举
+├── OpenGrass / Config / OpenGrassMode    入口、配置（ModConfigSpec）、渲染模式枚举
 └── client
     ├── OpenGrassClient                    客户端初始化（配置界面扩展点）
-    ├── LBGData                            资源加载结果缓存（states / layer types / 生成贴图）
-    ├── event/LBGClientEvents              模型烘焙替换、SpriteSource 类型注册
-    ├── resource/LBGSpriteSource           把运行时生成的贴图注册进方块图集
+    ├── OpenGrassData                      资源加载结果缓存（states / layer types / 生成贴图）
+    ├── event/OpenGrassClientEvents        模型烘焙替换、SpriteSource 类型注册
+    ├── resource/OpenGrassSpriteSource     把运行时生成的贴图注册进方块图集
     ├── metadata/                          states、data、layer type、layer 的解析与烘焙
     ├── model/                             BakedModel 包装、烘焙器、顶点工具
     ├── gui/SettingsScreen                 设置界面
@@ -44,8 +44,8 @@ com.sakuracha.opengrass
 - **不再有“迁移到 Quilt”的拦截**：上游的 `MigrationNotice`、`MainMixin`（取消 `Main.main`）整体移除。
 - **雪变体**：上游用两个 metadata 相互引用实现，这里直接在烘焙结果里取同一方块 `snowy=true` 的模型。
 - **`getModelData` 上的额外修复**：上游 FRAPI 直接把 `world`/`pos` 传给 `emitBlockQuads`；
-  NeoForge 只能经 `ModelData` 传递，因此 `LBGBakedModel` 与 `LBGLayerBakedModel` 都会写入
-  `LBGData.BLOCK_CONTEXT`（栅栏、苔藓地毯这类 `layer` 状态的外层包装正是后者）。
+  NeoForge 只能经 `ModelData` 传递，因此 `OpenGrassBakedModel` 与 `OpenGrassLayerBakedModel` 都会写入
+  `OpenGrassData.BLOCK_CONTEXT`（栅栏、苔藓地毯这类 `layer` 状态的外层包装正是后者）。
 - **新增 `glow_lichen` 层类型**：幽匿脉络之外的第二种“底部贴面”层，数据里只有一份 JSON。
 - **层类型改为渲染原版方块状态**：1.5.2 给每种层烘焙一份自定义模型（`snowy_layer`、`mossy_layer`、
   `sculky_layer`），换资源包不会跟着变，剔除行为也不好；这里改成直接渲染该层对应的原版方块状态
@@ -86,7 +86,7 @@ com.sakuracha.opengrass
 `{"accepted": ["cutout", "cutout_mipped", "translucent", "tripwire"], "default": "cutout"}`：
 宿主（墙、台阶等）通常是 `solid`，会被换成 `cutout` 渲染。换渲染层有个副作用——`multipart` 模型
 （墙、`glow_lichen` 方块本身）会按部件自己的 render type 过滤 quad，一旦外层强制成 `cutout`，
-`solid` 的部件就全被滤掉、方块整个消失；因此 `LBGRenderTypeBakedModel` 把 5 参 `getQuads` 收到的
+`solid` 的部件就全被滤掉、方块整个消失；因此 `OpenGrassRenderTypeBakedModel` 把 5 参 `getQuads` 收到的
 `renderType` 参数丢弃，直接返回全部 quad（该模型只会在一个 render type 里渲染，这样做是安全的）。
 
 ## 关于「资源包」
@@ -107,7 +107,7 @@ com.sakuracha.opengrass
    `32x` 只有 `pack.mcmeta` 和 512×512 的 `pack.png`，没有实际内容。
 
 3. **运行时生成的内存包**
-   `LBGResourcePack extends InMemoryResourcePack`：把 mask 合成出来的 `connect`/`blend_up`/`blend_up_m`/`arch` 贴图
+   上游的 `LBGResourcePack extends InMemoryResourcePack`：把 mask 合成出来的 `connect`/`blend_up`/`blend_up_m`/`arch` 贴图
    写成 `textures/block/bettergrass/*.png`，插入资源栈最顶层并强制重载一次。它不在资源包界面里出现。
 
 本移植的处理：
@@ -116,7 +116,7 @@ com.sakuracha.opengrass
   行为等同上游的「默认启用」，但玩家无法关闭（也就不用 `pack.mcmeta`，格式问题随之消失）。
 - `32x` 未复刻：上游本来就是空壳，没有内容可丢。
 - `materialmaps` 删除：属于 Canvas 渲染器，NeoForge 没有对应物。
-- 第三层换成 `LBGSpriteSource`（`open_grass:generated`）+ 自带 `assets/minecraft/atlases/blocks.json`，
+- 第三层换成 `OpenGrassSpriteSource`（`open_grass:generated`）+ 自带 `assets/minecraft/atlases/blocks.json`，
   不再需要「插入包 + 强制 reload」。
 - 如果以后想让某个包在界面里可选：`AddPackFindersEvent#addPackFinders(new ResourceLocation("open_grass:resourcepacks/default"),
   PackType.CLIENT_RESOURCES, Component.literal("Open Grass - Default extension"), PackSource.BUILT_IN, false, Pack.Position.TOP)`。

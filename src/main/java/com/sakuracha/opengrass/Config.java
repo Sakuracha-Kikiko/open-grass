@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-    public static final ModConfigSpec.EnumValue<LBGMode> MODE;
+    public static final ModConfigSpec.EnumValue<OpenGrassMode> MODE;
     public static final ModConfigSpec.BooleanValue BETTER_SNOW;
     public static final ModConfigSpec SPEC;
 
@@ -18,7 +18,7 @@ public final class Config {
         BUILDER.push("better_grass");
         MODE = BUILDER
                 .comment("The better grass mode.", "Available values: OFF, FASTEST, FAST, FANCY.")
-                .defineEnum("mode", LBGMode.FANCY);
+                .defineEnum("mode", OpenGrassMode.FANCY);
         BETTER_SNOW = BUILDER
                 .comment("Whether the better snow feature is enabled.")
                 .define("better_snow", true);
@@ -26,13 +26,13 @@ public final class Config {
         SPEC = BUILDER.build();
     }
 
-    private static volatile LBGMode mode = LBGMode.FANCY;
+    private static volatile OpenGrassMode mode = OpenGrassMode.FANCY;
     private static volatile boolean betterSnow = true;
 
     private Config() {
     }
 
-    public static synchronized LBGMode mode() {
+    public static synchronized OpenGrassMode mode() {
         return mode;
     }
 
@@ -40,7 +40,7 @@ public final class Config {
         return betterSnow;
     }
 
-    public static void setMode(LBGMode value) {
+    public static void setMode(OpenGrassMode value) {
         mode = value;
         try {
             MODE.set(value);
@@ -62,7 +62,7 @@ public final class Config {
      * Resets the configuration to its default values.
      */
     public static void reset() {
-        setMode(LBGMode.FANCY);
+        setMode(OpenGrassMode.FANCY);
         setBetterSnow(true);
     }
 
@@ -82,7 +82,7 @@ public final class Config {
         try {
             mode = MODE.get();
         } catch (IllegalStateException e) {
-            mode = LBGMode.FANCY;
+            mode = OpenGrassMode.FANCY;
         }
 
         try {

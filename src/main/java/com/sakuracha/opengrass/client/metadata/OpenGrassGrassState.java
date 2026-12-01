@@ -3,8 +3,8 @@ package com.sakuracha.opengrass.client.metadata;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sakuracha.opengrass.OpenGrass;
-import com.sakuracha.opengrass.client.model.LBGBakedModel;
-import com.sakuracha.opengrass.client.model.LBGModelBaker;
+import com.sakuracha.opengrass.client.model.OpenGrassBakedModel;
+import com.sakuracha.opengrass.client.model.OpenGrassModelBaker;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -23,11 +23,11 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
-public final class LBGGrassState extends LBGState {
-    private final Map<String, LBGMetadata> metadatas = new LinkedHashMap<>();
-    private final @Nullable LBGMetadata metadata;
+public final class OpenGrassGrassState extends OpenGrassState {
+    private final Map<String, OpenGrassMetadata> metadatas = new LinkedHashMap<>();
+    private final @Nullable OpenGrassMetadata metadata;
 
-    public LBGGrassState(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
+    public OpenGrassGrassState(ResourceLocation id, Block block, JsonObject json, ResourceManager resourceManager) {
         super(id);
 
         if (json.has("variants")) {
@@ -64,12 +64,12 @@ public final class LBGGrassState extends LBGState {
         }
     }
 
-    private @Nullable LBGMetadata loadMetadata(ResourceManager resourceManager, ResourceLocation metadataId) {
+    private @Nullable OpenGrassMetadata loadMetadata(ResourceManager resourceManager, ResourceLocation metadataId) {
         var resourceId = ResourceLocation.fromNamespaceAndPath(metadataId.getNamespace(), metadataId.getPath() + ".json");
 
         try (BufferedReader reader = resourceManager.getResourceOrThrow(resourceId).openAsReader()) {
             var json = JsonParser.parseReader(reader).getAsJsonObject();
-            return new LBGMetadata(resourceManager, metadataId, json);
+            return new OpenGrassMetadata(resourceManager, metadataId, json);
         } catch (IOException | RuntimeException e) {
             OpenGrass.LOGGER.warn("Could not load metadata {}.", metadataId, e);
             return null;
@@ -86,7 +86,7 @@ public final class LBGGrassState extends LBGState {
         return this.metadatas.containsKey("snowy=true") && matchVariant(variant, "snowy=true");
     }
 
-    public @Nullable LBGMetadata getMetadata(String variant) {
+    public @Nullable OpenGrassMetadata getMetadata(String variant) {
         if (this.metadata != null) {
             return this.metadata;
         }
@@ -101,7 +101,7 @@ public final class LBGGrassState extends LBGState {
     }
 
     @Override
-    public @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, LBGModelBaker baker,
+    public @Nullable BakedModel wrap(BlockState state, String variant, BakedModel base, OpenGrassModelBaker baker,
             java.util.function.Function<Material, TextureAtlasSprite> sprites) {
         var metadata = this.getMetadata(variant);
         if (metadata == null) {
@@ -109,7 +109,7 @@ public final class LBGGrassState extends LBGState {
         }
 
         metadata.bakeTextures(sprites);
-        var model = new LBGBakedModel(base, metadata);
+        var model = new OpenGrassBakedModel(base, metadata);
         metadata.propagate(model);
         return model;
     }
