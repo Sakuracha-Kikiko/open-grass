@@ -48,11 +48,15 @@ LambdaBetterGrass 的 1.21.1 NeoForge 移植。
 
 ### 对资源包制作者和开发者
 
-本模组兼容上游 2.0.x 的 layer type 文件格式（`block` 的 `{Name, Properties}` 对象、`match` 的对象/字符串/数组），也继续接受 1.5.2 的字符串格式；具体字段说明见 [docs/DONTREADME.md](docs/DONTREADME.md) 的「layer type 格式」一节。模组 API 不保证与上游完全一致。
+本模组兼容上游 2.0.x 的 layer type 文件格式（`block` 的 `{Name, Properties}` 对象、`match` 的对象/字符串/数组），也继续接受 1.5.2 的字符串格式；模组 API 不保证与上游完全一致。
 
 ## 兼容性
 
-资源包方面，2.0.x 的 layer type 格式已兼容；其他模组与资源包的兼容性仍可能有差异。
+资源包方面，2.0.x 的 layer type 格式已兼容；
+
+模组方面，Sodium 仅兼容 0.8.14-beta.1 及以上版本，原因是该版本的 Mixin 签名有变化；
+
+其他模组与资源包的兼容性仍可能有差异或暂不明确。
 
 ## 一些想法
 
@@ -66,7 +70,7 @@ LambdAurora 曾经口口声声说着什么“本模组开源的原因是：鼓�
 
 嗯，对，听起来很伟大。实际上也很伟大。
 
-但我必须提问：[The Lambda License](LICENSE.theMostOpen) 真的是一个“开源”许可证吗？
+但我必须提问：[The Lambda License](LICENSE.lambda) 真的是一个“开源”许可证吗？
 
 开源最基本的定义，自由使用、研究、修改和再分发，您真的做到了吗？
 
@@ -116,7 +120,7 @@ community, while still allowing source code to be easily modified and shared.
 
 我自始至终都没有明白，Quilt 到底是有多么的优秀，能让你专门设计一个弹窗来骚扰 Fabric 端的玩家。你大可以直接崩掉，写这么一段 Mixin 还真是辛苦你了。
 
-![SuperExcellentQuilt](docs/modal.webp)
+![MovingToQuilt](docs/modal.webp)
 
 优秀得都要死掉了呢，你后面的模组怎么又转头支持 Fabric 去了？
 

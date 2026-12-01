@@ -25,6 +25,11 @@
 - Updated the README compatibility notes and the layer type documentation to
   describe the accepted formats.
 
+- Fixed the missing snow-layer side next to a fence. The host block's occlusion
+  shape culled the layer face while the fence did not cover the boundary, which
+  exposed the grey side of the snowy grass block. The culled layer faces are
+  now emitted in the unculled pass when the neighbour has no layer of its own.
+
 ## 1.5.2.5
 
 - Completed the language files. Added Catalan (ca_es), Malay (ms_my),
