@@ -1,5 +1,13 @@
 # Open Grass Changelog
 
+## Unreleased
+
+- Added an "Open Grass" entry button to the vanilla video settings screen
+  that opens the mod's settings. It sits at the bottom-left, next to the
+  centered "Done" button, and moves to the title row when the window is too
+  narrow. No mixin is involved: `ScreenEvent.Init.Post` adds the button and
+  `ClientTickEvent.Post` repositions it when the window is resized.
+
 ## 1.5.2.4
 
 - Fixed snowy grass never connecting to blocks covered by a faux snow layer

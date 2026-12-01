@@ -19,7 +19,7 @@ Minecraft 1.21.1 / NeoForge（21.1.x）上的移植。上游按 Quilt + Fabric R
 | `ModelVariantMap.fromJson`（内联 block_state） | `BlockModelDefinition.fromStream(Context#setDefinition(...))` + `IModelBakerExtension#bakeUncached` |
 | `BlockBehaviour#getModelOffset` / `isSideSolidFullSquare` | `getOffset` / `isFaceSturdy(..., SupportType.FULL)` |
 | `Identifier`、`Registries.BLOCK` | `ResourceLocation`、`BuiltInRegistries.BLOCK` |
-| SpruceUI 设置界面 + ModMenu + `VideoOptionsScreenMixin` | 原生 `Screen` + `IConfigScreenFactory` + `ScreenEvent.Init.Post` 追加按钮 |
+| SpruceUI 设置界面 + ModMenu + `VideoOptionsScreenMixin` | 原生 `Screen` + `IConfigScreenFactory`；视频设置界面用 `ScreenEvent.Init.Post` 追加独立入口按钮，`ClientTickEvent.Post` 随窗口缩放重排（无 mixin） |
 | `@EventBusSubscriber(bus = MOD)`（已废弃） | `modEventBus.addListener(...)`（`OpenGrass` 构造器，客户端分支用 `FMLEnvironment.dist` 守卫） |
 
 ## 目录结构
