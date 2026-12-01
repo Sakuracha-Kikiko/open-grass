@@ -48,11 +48,11 @@ LambdaBetterGrass 的 1.21.1 NeoForge 移植。
 
 ### 对资源包制作者和开发者
 
-理论上仍然应该查看[那个文档](https://lambdaurora.dev/projects/lambdabettergrass/documentation/)，API 应当不会变动。
+本模组兼容上游 2.0.x 的 layer type 文件格式（`block` 的 `{Name, Properties}` 对象、`match` 的对象/字符串/数组），也继续接受 1.5.2 的字符串格式；具体字段说明见 [docs/DONTREADME.md](docs/DONTREADME.md) 的「layer type 格式」一节。模组 API 不保证与上游完全一致。
 
 ## 兼容性
 
-理论上 LambdaBetterGrass 的兼容性会延伸到本模组上。
+资源包方面，2.0.x 的 layer type 格式已兼容；其他模组与资源包的兼容性仍可能有差异。
 
 ## 一些想法
 

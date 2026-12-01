@@ -67,10 +67,12 @@ com.sakuracha.opengrass
 
 | 键 | 说明 |
 | --- | --- |
-| `block` | 必填，该层对应的方块；也用于读取默认渲染层 |
-| `display` | 实际渲染的方块状态，如 `minecraft:sculk_vein[down=true]`；缺省为 `block` 的默认状态 |
-| `match` | 哪些方块算作这一层，可写方块 id、`#tag` 或带属性的选择器（如 `minecraft:glow_lichen[down=true]`），也可写成数组；缺省只匹配 `block` 本身 |
+| `block` | 必填。该层对应的方块，也用于读取默认渲染层。可写方块 id（`minecraft:snow`），也可写 2.0.x 的 `{ "Name": "...", "Properties": { ... } }` 对象；对象里的属性会成为 `display` 的默认值 |
+| `display` | 实际渲染的方块状态，如 `minecraft:sculk_vein[down=true]`；缺省为 `block` 解析出的状态（含其属性） |
+| `match` | 哪些方块算作这一层。支持方块 id、`#tag`、带属性的选择器（如 `minecraft:glow_lichen[down=true]`）和 2.0.x 对象 `{ "block": "...", "properties": { ... } }`；可写单个值或数组（可混用）。对象只校验列出的属性。缺省只匹配 `block` 本身 |
 | `render_layer` | 改写**宿主方块**的渲染层：宿主当前的渲染层既不是 `default` 也不在 `accepted` 里时，把它的模型改成用 `default` 渲染（`solid` 会把透明像素画成黑色，因此需要 cutout） |
+
+上游 2.0.x 的 layer type 文件无需转换即可加载；1.5.2 的字符串形式继续支持。加载器按 `bettergrass/layer_types` 路径遍历所有命名空间，因此放在 `assets/lambdabettergrass/bettergrass/layer_types` 下的上游文件也会被读到。上游文件没有本移植的 `render_layer` 键，加载时会从 `display` 状态的默认渲染层推断：若该状态是 cutout/translucent 一类，就把宿主方块强制到对应渲染层，避免透明像素被画黑。
 
 本移植的四个层都用 `display`：
 

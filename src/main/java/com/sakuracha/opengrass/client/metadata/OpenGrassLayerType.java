@@ -1,5 +1,6 @@
 package com.sakuracha.opengrass.client.metadata;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.sakuracha.opengrass.OpenGrass;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,12 +32,18 @@ import org.jetbrains.annotations.Nullable;
  * <p>A layer type describes which block state is rendered as the layer, and which blocks count as that layer
  * when looking for neighbouring layers. Both are configurable through the layer type file:</p>
  * <ul>
- *     <li>{@code block}: the block the layer type is about, also used as the default match and for the render layer;</li>
- *     <li>{@code display}: the block state rendered as the layer, defaults to the default state of {@code block};</li>
+ *     <li>{@code block}: the block the layer type is about, also used as the default match and for the render layer.
+ *     It can be a block identifier ({@code minecraft:snow}) or a block state object in the 2.0.x format
+ *     ({@code {"Name": "minecraft:glow_lichen", "Properties": {"down": "true"}}});</li>
+ *     <li>{@code display}: the block state rendered as the layer, defaults to the state in {@code block};</li>
  *     <li>{@code match}: the blocks which count as this layer, either block identifiers, block states with
- *     properties (for example {@code minecraft:glow_lichen[down=true]}), or {@code #tags},
- *     defaults to {@code block} only.</li>
+ *     properties (for example {@code minecraft:glow_lichen[down=true]}), {@code #tags}, or 2.0.x matcher objects
+ *     ({@code {"block": "minecraft:glow_lichen", "properties": {"down": "true"}}}). A single value or a list is
+ *     accepted; defaults to {@code block} only.</li>
  * </ul>
+ *
+ * <p>This accepts both the 1.5.x layer type format and the 2.0.x format used by LambdaBetterGrass, so resource
+ * packs written for either version can be read.</p>
  *
  * @author LambdAurora, Sakuracha Kikiko
  */
@@ -128,6 +136,7 @@ public final class OpenGrassLayerType {
         return this.defaultRenderLayer;
     }
 
+    @SuppressWarnings("deprecation") // ItemBlockRenderTypes is the only API available before models are baked.
     public static void load(ResourceLocation resourceId, JsonObject json) {
         var path = resourceId.getPath();
         if (path.endsWith(".json")) {
@@ -141,14 +150,18 @@ public final class OpenGrassLayerType {
             return;
         }
 
-        var blockId = ResourceLocation.parse(json.get("block").getAsString());
-        var block = BuiltInRegistries.BLOCK.getOptional(blockId).orElse(null);
-        if (block == null || block == Blocks.AIR) {
-            OpenGrass.LOGGER.debug("Ignoring layer type {} as its block {} does not exist.", id, blockId);
+        var blockState = parseBlockState(id, json.get("block"), "block");
+        if (blockState == null) {
             return;
         }
 
-        var displayState = parseDisplayState(id, block, json);
+        var block = blockState.getBlock();
+        if (block == Blocks.AIR) {
+            OpenGrass.LOGGER.debug("Ignoring layer type {} as its block is air.", id);
+            return;
+        }
+
+        var displayState = parseDisplayState(id, blockState, json);
         var matcher = parseMatcher(id, block, json);
 
         var accepted = new HashSet<RenderType>();
@@ -174,25 +187,150 @@ public final class OpenGrassLayerType {
                     OpenGrass.LOGGER.warn("Failed to find default render layer {} for layer type {}.", renderLayer.get("default").getAsString(), id);
                 }
             }
+        } else {
+            // 2.0.x layer types have no render_layer entry because upstream renders every layer in its own
+            // render type. This port emits layer quads into the host block's render type instead, so infer
+            // the hint from the display state: a transparent layer still needs an alpha-tested host.
+            var inferred = ItemBlockRenderTypes.getChunkRenderType(displayState);
+            if (isLayerRenderType(inferred)) {
+                defaultRenderLayer = inferred;
+                accepted.add(RenderType.cutout());
+                accepted.add(RenderType.cutoutMipped());
+                accepted.add(RenderType.translucent());
+                accepted.add(RenderType.tripwire());
+            }
         }
 
         OpenGrassData.layerTypes().add(new OpenGrassLayerType(id, block, displayState, matcher, accepted, defaultRenderLayer));
     }
 
-    private static BlockState parseDisplayState(ResourceLocation id, Block block, JsonObject json) {
+    private static boolean isLayerRenderType(RenderType type) {
+        return type == RenderType.cutout() || type == RenderType.cutoutMipped()
+                || type == RenderType.translucent() || type == RenderType.tripwire();
+    }
+
+    private static BlockState parseDisplayState(ResourceLocation id, BlockState fallback, JsonObject json) {
         if (!json.has("display")) {
-            return block.defaultBlockState();
+            return fallback;
         }
 
-        var value = json.get("display").getAsString();
+        var displayState = parseBlockState(id, json.get("display"), "display");
+        if (displayState != null) {
+            return displayState;
+        }
+
+        OpenGrass.LOGGER.warn("Falling back to {} for the display state of layer type {}.", fallback, id);
+        return fallback;
+    }
+
+    private static @Nullable BlockState parseBlockState(ResourceLocation id, JsonElement element, String field) {
+        var value = stateString(id, element, field);
+        if (value == null) {
+            OpenGrass.LOGGER.warn("Invalid {} state in layer type {}.", field, id);
+            return null;
+        }
 
         try {
             return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), value, false).blockState();
         } catch (CommandSyntaxException e) {
-            OpenGrass.LOGGER.warn("Cannot parse the display state '{}' of layer type {}, falling back to the default state of {}.",
-                    value, id, BuiltInRegistries.BLOCK.getKey(block));
-            return block.defaultBlockState();
+            OpenGrass.LOGGER.warn("Cannot parse the {} state '{}' of layer type {}: {}", field, value, id, e.getMessage());
+            return null;
         }
+    }
+
+    /**
+     * Turns a layer type state entry into a string accepted by {@link BlockStateParser}.
+     *
+     * <p>Both the 1.5.x string form ({@code minecraft:oak_fence[waterlogged=false]}) and the 2.0.x object form
+     * ({@code {"Name": "minecraft:glow_lichen", "Properties": {"down": "true"}}}) are accepted. The lower-case
+     * variants are accepted as well, mostly to be forgiving about hand-written files.</p>
+     */
+    private static @Nullable String stateString(ResourceLocation id, JsonElement element, String field) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsString();
+        }
+
+        if (!element.isJsonObject()) {
+            OpenGrass.LOGGER.warn("Invalid {} entry in layer type {}, expected a string or an object.", field, id);
+            return null;
+        }
+
+        var object = element.getAsJsonObject();
+        var name = getString(object, "Name", "name");
+        if (name == null) {
+            OpenGrass.LOGGER.warn("Invalid {} object in layer type {}, missing Name.", field, id);
+            return null;
+        }
+
+        return appendProperties(id, name, object, "Properties", "properties", field);
+    }
+
+    /**
+     * Converts a 2.0.x matcher entry to the string form already understood by {@link #parseMatcher}.
+     * A matcher object only checks the properties it lists, which is exactly the subset matching done below.
+     */
+    private static @Nullable String matcherString(ResourceLocation id, JsonElement element) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsString();
+        }
+
+        if (!element.isJsonObject()) {
+            OpenGrass.LOGGER.warn("Invalid match entry in layer type {}, expected a string or an object.", id);
+            return null;
+        }
+
+        var object = element.getAsJsonObject();
+        var block = getString(object, "block", "Block");
+        if (block == null) {
+            OpenGrass.LOGGER.warn("Invalid match object in layer type {}, missing block.", id);
+            return null;
+        }
+
+        return appendProperties(id, block, object, "properties", "Properties", "match");
+    }
+
+    private static @Nullable String appendProperties(ResourceLocation id, String block, JsonObject object,
+            String primary, String fallback, String field) {
+        var element = object.get(primary);
+        if (element == null) {
+            element = object.get(fallback);
+        }
+
+        if (element == null) {
+            return block;
+        }
+
+        if (!element.isJsonObject()) {
+            OpenGrass.LOGGER.warn("Invalid {} properties in layer type {}, expected an object.", field, id);
+            return null;
+        }
+
+        var properties = element.getAsJsonObject();
+        if (properties.isEmpty()) {
+            return block;
+        }
+
+        var parts = new ArrayList<String>();
+        for (var entry : properties.entrySet()) {
+            if (!entry.getValue().isJsonPrimitive()) {
+                OpenGrass.LOGGER.warn("Invalid {} property '{}' in layer type {}, expected a primitive value.",
+                        field, entry.getKey(), id);
+                return null;
+            }
+
+            parts.add(entry.getKey() + "=" + entry.getValue().getAsString());
+        }
+
+        return block + "[" + String.join(",", parts) + "]";
+    }
+
+    private static @Nullable String getString(JsonObject object, String primary, String fallback) {
+        var element = object.get(primary);
+        if (element == null) {
+            element = object.get(fallback);
+        }
+
+        return element != null && element.isJsonPrimitive() ? element.getAsString() : null;
     }
 
     private static Predicate<BlockState> parseMatcher(ResourceLocation id, Block block, JsonObject json) {
@@ -204,10 +342,16 @@ public final class OpenGrassLayerType {
         var element = json.get("match");
         if (element.isJsonArray()) {
             for (var entry : element.getAsJsonArray()) {
-                values.add(entry.getAsString());
+                var value = matcherString(id, entry);
+                if (value != null) {
+                    values.add(value);
+                }
             }
         } else {
-            values.add(element.getAsString());
+            var value = matcherString(id, element);
+            if (value != null) {
+                values.add(value);
+            }
         }
 
         var matchers = new ArrayList<Predicate<BlockState>>();
@@ -224,7 +368,8 @@ public final class OpenGrassLayerType {
             } else {
                 var propertiesStart = value.indexOf('[');
                 var blockValue = propertiesStart >= 0 ? value.substring(0, propertiesStart) : value;
-                var other = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(blockValue)).orElse(null);
+                var otherId = ResourceLocation.tryParse(blockValue);
+                var other = otherId != null ? BuiltInRegistries.BLOCK.getOptional(otherId).orElse(null) : null;
                 if (other == null || other == Blocks.AIR) {
                     OpenGrass.LOGGER.warn("Unknown block '{}' in the match list of layer type {}.", value, id);
                     continue;

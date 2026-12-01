@@ -1,5 +1,18 @@
 # Open Grass Changelog
 
+## Unreleased
+
+- Layer type files now accept both the 1.5.2 format and the LambdaBetterGrass
+  2.0.x format. `block` can be a block id or a `{Name, Properties}` state
+  object; `match` accepts strings, tags, bracket selectors, and
+  `{block, properties}` objects, as a single value or a mixed array. When the
+  `render_layer` extension is absent, the host render layer is inferred from
+  the display state so upstream files keep transparent layers out of solid
+  rendering.
+
+- Updated the README compatibility notes and the layer type documentation to
+  describe the accepted formats.
+
 ## 1.5.2.5
 
 - Completed the language files. Added Catalan (ca_es), Malay (ms_my),
