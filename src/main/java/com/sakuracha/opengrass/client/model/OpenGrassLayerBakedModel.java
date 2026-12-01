@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -24,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
  * @author LambdAurora, Sakuracha Kikiko
  */
 public final class OpenGrassLayerBakedModel extends BakedModelWrapper<BakedModel> {
+    /** Temporary test switch: restore the per-side layer query that lets the host occlusion cull side faces. */
+
     private final List<OpenGrassCompiledLayerMetadata> metadatas;
 
     public OpenGrassLayerBakedModel(BakedModel originalModel, List<OpenGrassCompiledLayerMetadata> metadatas) {
@@ -70,21 +73,51 @@ public final class OpenGrassLayerBakedModel extends BakedModelWrapper<BakedModel
             }
 
             var result = new ArrayList<BakedQuad>();
-            if (layer) {
+            if (layer && side != null) {
                 // The layer is the model of a block state of the game, so it has to be queried with its own state.
                 // A null render type is passed on purpose: the layer is emitted in the render types of the block it
                 // covers, while models such as multipart ones filter their quads on the render type they support.
                 result.addAll(OpenGrassQuadUtil.prepareLayerQuads(
                         layerModel.getQuads(metadata.layerType().displayState(), side, rand, ModelData.EMPTY, null),
                         state.getOffset(level, pos)));
+            } else if (layer) {
+                // The host block's occlusion shape must not cull a layer face when the neighbour has no
+                // layer of its own to cover the boundary: next to a fence (or another non-full block)
+                // the host face is culled, and without this rescue the layer would leave a hole through
+                // which the grey host side is visible. The unculled pass is never face-culled.
+                var layerState = metadata.layerType().displayState();
+                var all = new ArrayList<BakedQuad>();
+                all.addAll(layerModel.getQuads(layerState, null, rand, ModelData.EMPTY, null));
+                for (var direction : Direction.values()) {
+                    if (!direction.getAxis().isHorizontal()) {
+                        continue;
+                    }
+                    var neighbourPos = pos.relative(direction);
+                    var neighbourHasLayer = metadata.layerType().matches(level.getBlockState(neighbourPos))
+                            || metadata.layerType().matches(level.getBlockState(neighbourPos.above()));
+                    if (!neighbourHasLayer
+                            && !Block.shouldRenderFace(state, level, pos, direction, neighbourPos)) {
+                        all.addAll(layerModel.getQuads(layerState, direction, rand, ModelData.EMPTY, null));
+                    }
+                }
+                result.addAll(OpenGrassQuadUtil.prepareLayerQuads(all, state.getOffset(level, pos)));
             }
 
             if (alternateModel != null) {
-                result.addAll(alternateModel.getQuads(state, side, rand, data, renderType));
-            } else {
-                result.addAll(OpenGrassQuadUtil.translate(base, metadata.offset()));
+                // The same reasoning as above applies to the alternate model: its end faces are culled by the
+                // host state's occlusion shape, but there is no neighbour model covering them.
+                if (side == null) {
+                    var all = new ArrayList<BakedQuad>();
+                    all.addAll(alternateModel.getQuads(state, null, rand, data, renderType));
+                    for (var direction : Direction.values()) {
+                        all.addAll(alternateModel.getQuads(state, direction, rand, data, renderType));
+                    }
+                    result.addAll(all);
+                }
+                return result;
             }
 
+            result.addAll(OpenGrassQuadUtil.translate(base, metadata.offset()));
             return result;
         }
 
