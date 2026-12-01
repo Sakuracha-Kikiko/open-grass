@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fixed dangling state metadata references. Restored the candle, double-flower
+  and wither-rose metadata files that the earlier cleanup had deleted while
+  their states still pointed at them, and pointed `short_grass` at its own
+  metadata file. Removed the four state files for blocks that do not exist in
+  1.21.1 (`cave_vines_head`, `skeleton_head`, `weeping_wines`,
+  `wither_skeleton_head`) together with their orphaned metadata, and dropped
+  the two unreferenced hanging-roots and spore-blossom metadata files.
+
 - Added the missing layer metadata for end rods, tripwires and lit campfires,
   matching upstream 2.0.x: moss on end rods, snow on tripwires (with a small
   vertical offset), and no snow, moss or glow lichen on lit campfires.

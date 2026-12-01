@@ -141,6 +141,7 @@ export JAVA_HOME=/path/to/jdk21
 ## 尚未完成 / 已知限制
 
 - 没有做单元测试；渲染验证靠日志与游戏内目视。
+- 未移植上游的 Fabric 数据生成器（datagen）；`states` / `data` JSON 直接维护，靠加载日志和游戏内场景验证。
 - Sodium 集成要求 Sodium 0.8.14-beta.3 及以上（其公开配置 API 从 0.8.14 开始提供）；开发环境因此使用
   NeoForge 21.1.262（Sodium 自身的最低要求），发布元数据仍声明 21.1.250。
 - 装了 Sodium 时，原版视频设置界面不会出现，入口只存在于 Sodium 的界面里；没有 Sodium 时入口按钮照旧。
