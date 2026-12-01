@@ -1,6 +1,6 @@
 # Open Grass Changelog
 
-## Unreleased
+## 2.0.0
 
 - Fixed dangling state metadata references. Restored the candle, double-flower
   and wither-rose metadata files that the earlier cleanup had deleted while
@@ -90,7 +90,7 @@
     `mossy_layer` and `sculky_layer` were removed.
   - Layers follow resource packs and are culled like the vanilla block.
   - The old `model` key was kept for compatibility (`ash` used it); both were
-    removed later, see Unreleased.
+    removed later, see 2.0.0.
 - Documented the layer type format in the porting notes.
 
 ## 1.5.2.1
