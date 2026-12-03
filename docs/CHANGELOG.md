@@ -1,5 +1,24 @@
 # Open Grass Changelog
 
+## Unreleased
+
+- Fixed the teal checker band on snowy grass block sides. The second layer of
+  `snowy_grass_block` used `snow_outline` as its top texture, and the generated
+  connect texture inherited that outline. That layer now uses plain snow, so the
+  connected snowy side is solid white.
+
+- Fixed the lighting of layered snow under plants and next to walls. Layer
+  overlays use the host model's ambient occlusion when the host has no random
+  model offset. For short grass and flowers the exposed top face is lit with flat
+  lighting instead. Shifting that face back to the block
+  grid made vanilla treat it as a non-cubic face and shade it almost black.
+  For short grass the top is split into a 4x4 grid and each cell carries its
+  neighbour-occlusion shade as a block tint (tint indices 1..16, each solid
+  neighbour reduces the cell by 10%), because vertex colours are not read by
+  the renderer. This keeps the gradient next
+  to solid blocks and matches the surrounding snow. Overlays on blocks
+  without a model offset keep the normal ambient occlusion.
+
 ## 2.0.0
 
 - Fixed dangling state metadata references. Restored the candle, double-flower

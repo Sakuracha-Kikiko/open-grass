@@ -1,9 +1,10 @@
 package com.sakuracha.opengrass;
 
 import com.mojang.logging.LogUtils;
+import com.sakuracha.opengrass.client.OpenGrassBlockColors;
+import com.sakuracha.opengrass.client.event.OpenGrassClientEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
-import com.sakuracha.opengrass.client.event.OpenGrassClientEvents;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -31,6 +32,7 @@ public final class OpenGrass {
 
         if (FMLEnvironment.dist.isClient()) {
             OpenGrassClientEvents.register(modEventBus);
+            modEventBus.addListener(OpenGrassBlockColors::register);
         }
     }
 

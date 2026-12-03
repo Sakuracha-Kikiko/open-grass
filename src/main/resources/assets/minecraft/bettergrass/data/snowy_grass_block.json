@@ -8,7 +8,7 @@
     },
     {
       "textures": {
-        "top": "open_grass:block/snow_outline",
+        "top": "minecraft:block/snow",
         "side": "open_grass:block/transparent",
         "overrides": {
           "connect": "open_grass:block/transparent"

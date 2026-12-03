@@ -79,20 +79,22 @@ public final class OpenGrassQuadUtil {
     }
 
     /**
-     * Prepares the quads of a layer model, undoing the model offset of the block and disabling the ambient occlusion.
+     * Translates the given layer quads and controls whether ambient occlusion stays enabled.
      *
      * @param quads the quads of the layer model
      * @param modelOffset the model offset of the block
+     * @param disableAmbientOcclusion whether to disable ambient occlusion on the translated quads
      * @return the prepared quads
      */
-    public static List<BakedQuad> prepareLayerQuads(List<BakedQuad> quads, Vec3 modelOffset) {
+    public static List<BakedQuad> prepareLayerQuads(List<BakedQuad> quads, Vec3 modelOffset, boolean disableAmbientOcclusion) {
         if (modelOffset.x == 0.0D && modelOffset.y == 0.0D && modelOffset.z == 0.0D) {
             return quads;
         }
 
         var result = new ArrayList<BakedQuad>(quads.size());
         for (var quad : quads) {
-            result.add(translate(quad, (float) -modelOffset.x, (float) -modelOffset.y, (float) -modelOffset.z, true));
+            result.add(translate(quad, (float) -modelOffset.x, (float) -modelOffset.y, (float) -modelOffset.z,
+                    disableAmbientOcclusion));
         }
         return result;
     }

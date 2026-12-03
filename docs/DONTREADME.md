@@ -83,6 +83,12 @@ com.sakuracha.opengrass
 
 这样覆盖层完全跟随资源包：换了材质包、改了方块模型，层也跟着变；也不用再自己维护一份模型。
 
+关于环境光遮蔽：宿主没有随机模型偏移时，覆盖层会打开宿主模型的模型级 AO（`useAmbientOcclusion` 返回 `TRUE`），否则草下方或墙边的雪不会收到阴影，和旁边的雪亮度不一致；有随机偏移时返回 `FALSE`，改由下面的平面光照和 tint 遮蔽处理。层的水平顶面放进 UP 方向输出，并带上 `Direction.UP`；如果上方是雪层、植物或栅栏，那一格由上方方块自己的模型负责画顶面。
+
+`snowy_grass_block` 第二层的 `top` 使用原生雪贴图而不是 `snow_outline`：`connect` 贴图是从 `top` 生成的，继续用 outline 会把那条青灰棋盘带画到雪覆草方块的侧面上。
+
+短草、花这类方块有随机模型偏移，层 quad 必须反向平移回方块网格，否则会露出下面的方块。平移后的顶点会让原版 AO 把顶面当成非立方体面，算出接近全黑的结果。因此宿主有模型偏移时，顶面改用平面光照。短草的顶面会拆成 4x4 小格，每格的邻接遮蔽（0.7–1.0，每有一个相邻实心方块降 10%）通过 `BlockColors` 的 tint 索引 1–16 提供，因为渲染器不读取顶点颜色；没有偏移的宿主仍走正常 AO。这样墙边和雪层边缘仍有渐变，同时不会出现黑面。
+
 关于 `render_layer`：层 quad 是发进宿主方块那一个 render type 的，`solid` 没有 alpha test，
 `glow_lichen` 这种带透明像素的贴图会被画成大片黑色，所以这两个层都声明了
 `{"accepted": ["cutout", "cutout_mipped", "translucent", "tripwire"], "default": "cutout"}`：
